@@ -1,0 +1,482 @@
+[
+  {
+    "n": "01",
+    "short": "splash",
+    "name": "启动页",
+    "android": "app.json splash（#111111 + assets/splash-icon.png）、assets/icon.png",
+    "comps": "UIAbility 启动窗口（module.json5 startWindowBackground / startWindowIcon）",
+    "sizes": "画布 360×780 vp；品牌标识宽 112 vp 居中；无标题栏与底栏",
+    "tokens": "start_window_bg, text_primary",
+    "stateNote": "系统级启动窗口无加载/空/错误态（与 Android 一致：保持闪屏直到主题与语言读取就绪后直接进入首页）。浅色与深色模式均固定使用 start_window_bg（#111111）。",
+    "states": [
+      "normal"
+    ],
+    "labels": {
+      "normal": "正常（启动闪屏）"
+    }
+  },
+  {
+    "n": "02",
+    "short": "onboarding",
+    "name": "首次引导",
+    "android": "app/mobile-onboarding.tsx、src/onboarding/MobileOnboardingPage.tsx、NotificationOnboardingPreview.tsx",
+    "comps": "NavDestination 全屏模态（隐藏返回键）、Swiper（禁手势翻页）、Button、自绘进度胶囊点",
+    "sizes": "英雄块 64×64 radius_tile；通知示意卡 radius_surface 内距 12；主按钮 48、次按钮 44；页边距 16/24",
+    "tokens": "bg_base, bg_panel, bg_raised, border_subtle, text_primary, text_secondary, text_muted, surface_bright, status_red, text_display, text_body, text_meta, radius_tile, radius_surface, radius_control, radius_pill, space_sm, space_md, space_lg, space_xl",
+    "stateNote": "首次配对成功后作为不可返回模态弹出，本地同步展示，无加载/空态。步骤 2 同时覆盖 app/notification-opt-in.tsx（Android 中该路由重定向至此）。",
+    "states": [
+      "normal",
+      "notifications",
+      "submitting",
+      "error"
+    ],
+    "labels": {
+      "normal": "步骤 1：会话打开方式",
+      "notifications": "步骤 2：通知开启引导（HM-F05）",
+      "submitting": "提交中（按钮内加载）",
+      "error": "错误：保存失败"
+    }
+  },
+  {
+    "n": "03",
+    "short": "pair-code",
+    "name": "配对：输入配对码 / 连接方式",
+    "android": "app/pair.tsx、src/home/MobileHomeEmptyState.tsx、src/components/sheets/TextInputModal.tsx、src/pairing/pre-profile-pairing-coordinator.ts",
+    "comps": "bindSheet + 厚材质（粘贴配对码半模态）、TextInput（input_border 3:1 描边）、Button、HdsNavigation + HdsTabs 背景层",
+    "sizes": "半模态顶部圆角 radius_surface 16；拖拽条 36×5；弹层头高 52；输入框高 48；主/次按钮 48/44",
+    "tokens": "sheet_surface, sheet_group, bg_base, bg_raised, border_subtle, floating_card_border, input_border, text_primary, text_secondary, text_muted, surface_bright, status_red, radius_surface, radius_control, radius_pill, space_sm, space_md, space_lg",
+    "stateNote": "重要事实：Android 源码配对阶段无手动“Relay / 局域网”选择器——配对码内含直连地址与可选 Relay，客户端自动并行竞速选路；连接路径展示与直连地址修改位于主机长按菜单及编辑主机页（B1-09）。",
+    "states": [
+      "normal",
+      "empty",
+      "submitting",
+      "loading",
+      "error"
+    ],
+    "labels": {
+      "normal": "正常（已粘贴配对码）",
+      "empty": "空输入（保存按钮禁用 0.4）",
+      "submitting": "提交中",
+      "loading": "加载：深链解析跳转（pair.tsx）",
+      "error": "错误：缺少配对码（pair.tsx）"
+    }
+  },
+  {
+    "n": "04",
+    "short": "pair-scan",
+    "name": "扫码配对",
+    "android": "app/pair-scan.tsx、src/pairing/pairing-visuals.tsx、src/pair-scan-styles.ts",
+    "comps": "HdsNavDestination（相机态透明叠层，其余态 IMMERSIVE）、XComponent / ScanKit 相机预览、Button",
+    "sizes": "取景框 223×223 vp（0.62×屏宽）、四角 28×28 线宽 2.5 radius_mark；底部粘贴胶囊高 44 radius_pill",
+    "tokens": "start_window_bg, on_accent, bg_base, bg_raised, border_subtle, status_green, text_primary, text_secondary, text_muted, radius_pill, radius_control, radius_mark, space_sm, space_lg, space_xl",
+    "stateNote": "相机蒙层与取景框在亮/暗主题下均叠在实景画面之上（列入力牌缺口提议）。",
+    "states": [
+      "normal",
+      "loading",
+      "empty",
+      "submitting",
+      "paired",
+      "error"
+    ],
+    "labels": {
+      "normal": "正常（相机取景）",
+      "loading": "加载（相机初始化）",
+      "empty": "空：相机未授权",
+      "submitting": "提交中：正在连接（25s 超时）",
+      "paired": "配对成功反馈（450ms）",
+      "error": "错误：配对码已过期/无效"
+    }
+  },
+  {
+    "n": "05",
+    "short": "pair-confirm",
+    "name": "配对确认",
+    "android": "app/pair-confirm.tsx、src/pairing/pair-confirm-state.ts",
+    "comps": "HdsNavDestination（IMMERSIVE，无标题，左返回）、居中状态区、Button",
+    "sizes": "主按钮 48、次按钮 44；图标 24；说明最大宽 280 vp",
+    "tokens": "bg_base, bg_raised, border_subtle, text_primary, text_secondary, text_muted, surface_bright, status_green, radius_control, space_sm, space_lg",
+    "stateNote": "外部深链或服务配对进入本页，防止未知链接静默绑定未信任主机。",
+    "states": [
+      "normal",
+      "loading",
+      "empty",
+      "submitting",
+      "error"
+    ],
+    "labels": {
+      "normal": "正常（待确认配对）",
+      "loading": "加载（校验配对邀约）",
+      "empty": "空：缺少配对码",
+      "submitting": "提交中：正在连接",
+      "error": "错误：连接超时"
+    }
+  },
+  {
+    "n": "06",
+    "short": "home-frame",
+    "name": "首页框架 + 悬浮 5 Tab",
+    "android": "src/home/MobileHomeScreen.tsx、src/home/tabs/MobileHomeTabBar.tsx、home-tab-icons.tsx、MobileHomeFab.tsx",
+    "comps": "HdsNavigation（一级页 ADAPTIVE + GRADIENT_BLUR 滚动渐变模糊）、HdsTabs（barOverlap + barFloatingStyle ADAPTIVE + adaptToHandedness 智感握姿）、悬浮新建按钮",
+    "sizes": "标题栏 56（+状态栏 32）；悬浮 Tab 高 64、左右距 12、底距 20；FAB 56×56 右距 18；角标高 17",
+    "tokens": "bg_base, bg_panel, bg_raised, border_subtle, floating_card_border, translucent_fill, text_primary, text_secondary, text_muted, status_amber, status_green, status_red, create_action_fill, on_create_action_fill, text_display, radius_pill, radius_surface, space_lg",
+    "stateNote": "按 DESIGN.md 第 4、5 节将 Android 贴底 Tab 升级为 HdsTabs 悬浮胶囊底栏，内容延伸至底栏下方产生穿透磨砂；另出 B1-06-*-nomaterial.png 展示不支持材质时的实色细线降级。",
+    "states": [
+      "normal",
+      "badges",
+      "loading",
+      "empty",
+      "error"
+    ],
+    "labels": {
+      "normal": "正常（动态选中 + 沉浸光感穿透）",
+      "badges": "角标上限 99+ 与多角标态",
+      "loading": "加载（列表骨架）",
+      "empty": "空：无主机引导配对",
+      "error": "断线重连横幅（DESIGN 第 8 节）"
+    }
+  },
+  {
+    "n": "07",
+    "short": "feed",
+    "name": "首页“动态”Tab：电脑列表 / 活跃智能体 / 无主机空态",
+    "android": "src/home/tabs/MobileHomeFeedTab.tsx、MobileHomeHostList.tsx、MobileHomeDesktopRow.tsx、MobileHomeActiveAgents.tsx、MobileHomeEmptyState.tsx",
+    "comps": "HdsNavigation 大标题、List + ListItemGroup（卡片分组）、HdsTabs 悬浮底栏、悬浮新建按钮",
+    "sizes": "主机行最小高 56、连接圆点 8；卡片圆角 radius_surface 16；页边距 space_lg 16；FAB 56×56",
+    "tokens": "bg_base, bg_panel, bg_raised, border_subtle, floating_card_border, translucent_fill, text_primary, text_secondary, text_muted, accent_blue, status_green, status_amber, status_red, agent_question, agent_question_text, agent_question_tint, agent_working, create_action_fill, on_create_action_fill, radius_surface, radius_pill, space_sm, space_md, space_lg",
+    "stateNote": "各台主机在列表行内独立展示已连接、重连告警、配对无效、离线等状态；已连接主机的“3 个工作区 · 1 个活跃”在 Android 源码为硬编码英文，中文为意译（列入文案待确认）。",
+    "states": [
+      "normal",
+      "loading",
+      "empty",
+      "error"
+    ],
+    "labels": {
+      "normal": "正常（Bots / 活跃 / 电脑 / 任务）",
+      "loading": "加载（列表骨架）",
+      "empty": "空：无已配对电脑",
+      "error": "断线与认证失败行内表达"
+    }
+  },
+  {
+    "n": "08",
+    "short": "agents",
+    "name": "首页“智能体”Tab：agent 列表与底部栏",
+    "android": "src/home/tabs/MobileHomeAgentsTab.tsx、MobileHomeAgentsBottomBar.tsx、src/agents/MobileAgentListRows.tsx",
+    "comps": "HdsNavigation、List + ListItemGroup（按状态分组）、底部悬浮搜索栏（薄材质）、Menu（⋯）、bindSheet（筛选）、HdsTabs",
+    "sizes": "底部搜索栏控件高 44（筛选/新建圆钮 44×44）；行最小高 52；状态图形严格按 DESIGN 6.1",
+    "tokens": "bg_base, bg_panel, bg_raised, border_subtle, floating_card_border, composer_surface, composer_border, agent_question, agent_question_text, agent_question_tint, agent_working, agent_done, agent_failed, status_amber, status_red, create_action_fill, on_create_action_fill, text_primary, text_secondary, text_muted, radius_pill, radius_surface",
+    "stateNote": "本页新建入口位于底部搜索栏右侧圆形按钮，不重复叠加悬浮 FAB（与 Android 一致）。",
+    "states": [
+      "normal",
+      "loading",
+      "empty",
+      "error",
+      "submitting"
+    ],
+    "labels": {
+      "normal": "正常（需要你 / 工作中 / 已完成 / 空闲折叠）",
+      "loading": "加载（首次拉取智能体）",
+      "empty": "空：无运行中智能体",
+      "error": "断线：未连接电脑",
+      "submitting": "搜索过滤与无匹配态"
+    }
+  },
+  {
+    "n": "09",
+    "short": "host-edit",
+    "name": "主机“⋯”菜单 / 编辑主机 / 移除确认",
+    "android": "app/h/[hostId]/edit.tsx、src/home/MobileHomeScreen.tsx、src/host-list-action-sheet-actions.ts、src/components/sheets/ConfirmModal.tsx",
+    "comps": "Menu + 厚材质（主机操作菜单）、HdsNavDestination（IMMERSIVE）、List + ListItemGroup、TextInput、ImmersiveDialog（移除确认对话框）",
+    "sizes": "菜单宽 ≥ 228、项高 44、radius_surface 16；对话框圆角 radius_floating 24；表单行最小高 48",
+    "tokens": "grouped_page, sheet_group, sheet_surface, floating_card_border, border_subtle, translucent_fill, status_red, on_status_red, text_primary, text_secondary, text_muted, radius_surface, radius_floating, radius_control, space_md, space_lg",
+    "stateNote": "按 DESIGN.md 第 5 节，主机操作改用鸿蒙 Menu + 厚材质（保留主机名与“直连 · LAN · 192.168.0.10:6768”信息抬头），移除确认改用居中 ImmersiveDialog（radius_floating 24，危险按钮 status_red + on_status_red）。",
+    "states": [
+      "normal",
+      "menu",
+      "submitting",
+      "error",
+      "loading",
+      "empty",
+      "remove"
+    ],
+    "labels": {
+      "normal": "正常（编辑主机）",
+      "menu": "主机操作菜单（含连接路径抬头）",
+      "submitting": "提交中：保存主机配置",
+      "error": "错误：端口/地址校验失败",
+      "loading": "加载：读取主机记录",
+      "empty": "空：主机不存在或已移除",
+      "remove": "危险操作：移除主机确认对话框"
+    }
+  },
+  {
+    "n": "10",
+    "short": "host-workspaces",
+    "name": "主机工作区页：工作区列表 + 底部工具条",
+    "android": "app/h/[hostId]/index.tsx、src/host-screen/host-screen-header.tsx、src/host-screen/host-bottom-bar.tsx",
+    "comps": "HdsNavDestination（IMMERSIVE，含副标题连接点）、List + ListItemGroup、底部悬浮工具条（薄材质）、bindSheet（工作区选项）",
+    "sizes": "底部工具条高 60（控件 44×44）、左右距 12、底距 24；工作区行最小高 60；兼容 320 vp 窄屏不溢出",
+    "tokens": "bg_base, bg_panel, bg_raised, border_subtle, floating_card_border, translucent_fill, create_action_fill, on_create_action_fill, status_green, status_amber, status_red, accent_blue, agent_question, agent_question_text, agent_question_tint, agent_working, agent_done, agent_idle, text_primary, text_secondary, text_muted, radius_pill, radius_surface, space_sm, space_md, space_lg",
+    "stateNote": "完整覆盖 DESIGN.md 第 6.2 节与第 8 节：断线横幅（status_amber）、认证失败横幅（status_red + 重试/重新配对/移除）、无工作区空态、搜索无结果及 320 vp 窄屏校验。",
+    "states": [
+      "normal",
+      "loading",
+      "empty",
+      "error",
+      "authfail",
+      "submitting",
+      "options"
+    ],
+    "labels": {
+      "normal": "正常（按状态分组 + 穿透底栏）",
+      "loading": "加载：正在加载工作区",
+      "empty": "空：暂无工作区",
+      "error": "断线：顶部横幅 + 保留缓存列表",
+      "authfail": "认证失败横幅（重试 / 重新配对 / 移除）",
+      "submitting": "搜索过滤无匹配态",
+      "options": "工作区选项半模态"
+    }
+  },
+  {
+    "n": "11",
+    "short": "session",
+    "name": "会话页：标题区 / 标签条 / 终端 / 快捷键行 / 回复输入区 / Live",
+    "android": "app/h/[hostId]/session/[worktreeId].tsx、src/session/MobileSessionHeader.tsx、MobileSessionCommandDock.tsx、src/terminal/*",
+    "comps": "HdsNavDestination（IMMERSIVE，标题块+⋯+标签计数）、原生会话标签条、ArkWeb（xterm.js 独立深色终端区）、原生横向滚动快捷键行、原生 composer（薄材质外框）",
+    "sizes": "标题栏 56；标签条高 44；终端区浅/深主题恒为 terminal_bg；键帽高 34 radius_control；composer 最小高 48 radius_floating；支持 320 vp 窄屏",
+    "tokens": "terminal_bg, bg_base, bg_raised, translucent_fill, border_subtle, floating_card_border, composer_surface, composer_border, composer_control, surface_bright, status_green, status_amber, accent_blue, agent_question, agent_working, agent_idle, text_primary, text_secondary, text_muted, radius_floating, radius_control, radius_pill, space_xs, space_sm, space_md",
+    "stateNote": "终端区域在浅色、深色两套主题下均固定使用 terminal_bg（#1a1b26），上方会话标签条与下方快捷键行/回复输入区均为原生 ArkUI 组件。",
+    "states": [
+      "normal",
+      "loading",
+      "empty",
+      "error",
+      "submitting",
+      "live"
+    ],
+    "labels": {
+      "normal": "正常（终端回放 + 待输入）",
+      "loading": "加载（连接主机与订阅终端）",
+      "empty": "空：无打开终端标签页",
+      "error": "断线（顶部横幅 + 保留回放）",
+      "submitting": "提交中（发送按钮加载 + 保留原文）",
+      "live": "Live 实时输入模式"
+    }
+  },
+  {
+    "n": "12",
+    "short": "tab-menu",
+    "name": "会话标签长按菜单",
+    "android": "src/session/tabs/MobileTerminalTabActionSheet.tsx、mobile-bulk-close-sheet-actions.ts、MobileSessionTabStopConfirm.tsx",
+    "comps": "Menu + 厚材质（锚定会话标签）、ImmersiveDialog（批量关闭确认对话框）",
+    "sizes": "菜单宽 ≥ 232、项高 44、radius_surface 16；对话框圆角 radius_floating 24",
+    "tokens": "sheet_surface, sheet_group, floating_card_border, translucent_fill, status_red, on_status_red, text_primary, text_secondary, radius_surface, radius_floating, radius_control",
+    "stateNote": "上下文菜单与确认弹窗依托会话页存在，无独立加载/空/断线态。“关闭左侧 / 右侧标签页”按 DESIGN.md 第 10.2 节补齐（Android 当前源码仅有“关闭标签页 / 关闭其他标签页”，已记入索引差异与待确认清单）。",
+    "states": [
+      "normal",
+      "confirm"
+    ],
+    "labels": {
+      "normal": "正常（长按标签菜单：关闭 / 其他 / 左侧 / 右侧）",
+      "confirm": "危险操作：批量关闭确认对话框"
+    }
+  },
+  {
+    "n": "13",
+    "short": "text-size",
+    "name": "终端文字大小弹层",
+    "android": "src/session/MobileSessionTextSizeSheet.tsx、src/terminal/preferences/settings/TerminalFontSettings.tsx",
+    "comps": "bindSheet + 厚材质（dimsBackground: false 实时透视背景终端）、Slider、List + ListItemGroup",
+    "sizes": "弹层头 52；分组卡片 radius_surface 16；行最小高 48；滑块 24×24",
+    "tokens": "sheet_surface, sheet_group, floating_card_border, accent_blue, on_accent, translucent_fill, text_primary, text_secondary, text_muted, radius_surface",
+    "stateNote": "本地偏好调节半模态，不遮暗后方终端以便观察字号变化；无异步加载/空/错误态。",
+    "states": [
+      "normal"
+    ],
+    "labels": {
+      "normal": "正常（背景终端实时预览字号与列数）"
+    }
+  },
+  {
+    "n": "14",
+    "short": "notifications",
+    "name": "通知开启引导 / 通知设置",
+    "android": "app/notification-opt-in.tsx、app/notifications.tsx、src/settings/notification-settings-screen.tsx、NotificationDeliverySection.tsx、notification-display-test.tsx",
+    "comps": "HdsNavDestination（IMMERSIVE）、List + ListItemGroup、Toggle；开启引导复用 B1-02 步骤 2",
+    "sizes": "开关 44×26；分组圆角 radius_surface 16；行最小高 48",
+    "tokens": "grouped_page, sheet_group, border_subtle, accent_blue, on_accent, translucent_fill, status_red, text_primary, text_secondary, text_muted, radius_surface, radius_pill, space_md, space_lg",
+    "stateNote": "Android 无应用内历史通知收件箱列表（通知列表由系统通知中心承载，app/notifications.tsx 为通知设置与投递测试页）；已列入索引待用户确认事项。",
+    "states": [
+      "normal",
+      "optin",
+      "loading",
+      "empty",
+      "submitting",
+      "error"
+    ],
+    "labels": {
+      "normal": "正常（已开启 + 投递规则 + 测试通知）",
+      "optin": "通知开启引导（notification-opt-in）",
+      "loading": "加载：读取通知权限与偏好",
+      "empty": "未开启态（收起投递规则）",
+      "submitting": "提交中：正在发送测试通知",
+      "error": "错误：系统禁用通知 / 保存失败"
+    }
+  },
+  {
+    "n": "15",
+    "short": "settings",
+    "name": "设置首页",
+    "android": "app/settings.tsx、src/settings/settings-menu-screen.tsx、mobile-settings-menu-items.ts",
+    "comps": "HdsNavDestination（IMMERSIVE）、List + ListItemGroup（三组卡片）",
+    "sizes": "分组圆角 radius_surface 16；行最小高 48；左侧图标块 28×28 radius_tile 10",
+    "tokens": "grouped_page, sheet_group, bg_raised, border_subtle, text_primary, text_secondary, text_muted, radius_surface, radius_tile, space_lg, space_xl",
+    "stateNote": "纯本地静态导航页，无加载/空/错误态。语音、聊天、浏览器子页属 P1/P2，首期按 D-002 保留入口或按确认隐藏。",
+    "states": [
+      "normal"
+    ],
+    "labels": {
+      "normal": "正常（三组菜单入口）"
+    }
+  },
+  {
+    "n": "16",
+    "short": "settings-appearance",
+    "name": "外观与语言设置",
+    "android": "app/appearance-settings.tsx、src/settings/appearance-settings-screen.tsx、ui-language-settings-section.tsx",
+    "comps": "HdsNavDestination（IMMERSIVE）、SegmentButton、List + ListItemGroup（单选列表）",
+    "sizes": "分段控件高 36 radius_control 12；单选行最小高 48",
+    "tokens": "grouped_page, sheet_group, bg_base, border_subtle, translucent_fill, accent_blue, text_primary, text_secondary, text_muted, radius_surface, radius_control, space_md, space_lg",
+    "stateNote": "Android 将语言单选列表内聚于“外观”页中，无独立二级路由；本地即时生效，无加载/空/错误态。",
+    "states": [
+      "normal"
+    ],
+    "labels": {
+      "normal": "正常（主题 + 语言 + 用量百分比）"
+    }
+  },
+  {
+    "n": "17",
+    "short": "settings-terminal",
+    "name": "终端设置（含字体预览）",
+    "android": "app/terminal-settings.tsx、app/terminal-font-settings.tsx、src/terminal/preferences/settings/*",
+    "comps": "HdsNavDestination（IMMERSIVE）、ArkWeb/原生预览块、List + ListItemGroup、Slider、SegmentButton",
+    "sizes": "终端预览高 90 radius_surface 16；分段高 36；行最小高 48",
+    "tokens": "grouped_page, sheet_group, terminal_bg, bg_base, border_subtle, translucent_fill, accent_blue, on_accent, text_primary, text_secondary, text_muted, radius_surface, radius_control, space_md, space_lg",
+    "stateNote": "终端预览块在浅/深主题下均保持 terminal_bg（#1a1b26）。",
+    "states": [
+      "normal",
+      "empty"
+    ],
+    "labels": {
+      "normal": "正常（已配对主机）",
+      "empty": "空：尚未配对电脑"
+    }
+  },
+  {
+    "n": "18",
+    "short": "settings-keys",
+    "name": "终端按键设置",
+    "android": "app/terminal-keys.tsx、src/terminal/shortcuts/settings/TerminalShortcutSettings.tsx",
+    "comps": "HdsNavDestination（右上排序切换按钮）、List + ListItemGroup（支持左滑移除与拖拽排序）、Toggle、bindSheet（添加/自定义按键）",
+    "sizes": "行高固定 48 vp（拖拽排序要求等高）；开关 44×26；顶栏图标钮 40×40",
+    "tokens": "grouped_page, sheet_group, border_subtle, translucent_fill, accent_blue, on_accent, text_primary, text_secondary, text_muted, radius_surface, radius_pill, space_md, space_lg",
+    "stateNote": "严格对齐 TerminalShortcutSettings.tsx：顶栏右侧为排序切换图标钮，编辑态隐藏添加/智能按键栏/重置分组。",
+    "states": [
+      "normal",
+      "reorder"
+    ],
+    "labels": {
+      "normal": "正常（更多按键 + 智能按键栏 + 重置）",
+      "reorder": "排序模式（顶栏按钮高亮 + 拖拽手柄）"
+    }
+  },
+  {
+    "n": "19",
+    "short": "settings-troubleshoot",
+    "name": "故障排查与问题详情",
+    "android": "app/troubleshoot.tsx、app/troubleshoot-issue.tsx、src/diagnostics/troubleshoot-view.tsx",
+    "comps": "HdsNavDestination（IMMERSIVE）、List + ListItemGroup",
+    "sizes": "状态图标 18；分组圆角 radius_surface 16；行最小高 48",
+    "tokens": "grouped_page, sheet_group, border_subtle, status_green, status_red, accent_blue, text_primary, text_secondary, text_muted, radius_surface, space_md, space_lg",
+    "stateNote": "严格对齐 TroubleshootView.tsx：检查项与蓝色“再次检查”行同属首组卡片，组标题显示“一切正常”或“N 个问题”。",
+    "states": [
+      "normal",
+      "loading",
+      "empty",
+      "error",
+      "issue"
+    ],
+    "labels": {
+      "normal": "正常（一切正常）",
+      "loading": "加载/提交中：运行检查",
+      "empty": "空：尚未配对主机",
+      "error": "错误：1 个问题（主机不可达）",
+      "issue": "常见问题详情页（troubleshoot-issue）"
+    }
+  },
+  {
+    "n": "20",
+    "short": "settings-about",
+    "name": "关于",
+    "android": "app/about.tsx、src/settings/about-screen.tsx、assets/icon.png",
+    "comps": "HdsNavDestination（IMMERSIVE）、Image（App 图标）、List + ListItemGroup",
+    "sizes": "App 图标 72×72 radius_surface 16；行最小高 48",
+    "tokens": "grouped_page, sheet_group, border_subtle, status_red, text_primary, text_secondary, text_muted, text_title, radius_surface, space_lg",
+    "stateNote": "静态信息页无加载/空态；Google Play / GitHub APK 自更新行属 Android 专有能力（见 PRD 第 4 节），不在鸿蒙版出现。",
+    "states": [
+      "normal",
+      "error"
+    ],
+    "labels": {
+      "normal": "正常",
+      "error": "错误：外部链接打开失败"
+    }
+  },
+  {
+    "n": "21",
+    "short": "settings-log",
+    "name": "连接日志",
+    "android": "app/connection-log.tsx、src/diagnostics/connection-diagnostics-screen.tsx、connection-diagnostics-view.tsx",
+    "comps": "HdsNavDestination（IMMERSIVE）、主机选择胶囊、List（等宽事件流）、Button",
+    "sizes": "主机胶囊高 32 radius_pill；日志字号 12 fp 等宽；操作按钮高 44 radius_control",
+    "tokens": "grouped_page, sheet_group, bg_raised, border_subtle, status_green, status_amber, status_red, text_primary, text_secondary, text_muted, radius_pill, radius_surface, radius_control, space_sm, space_md, space_lg",
+    "stateNote": "内部事件文本（如 Direct: dialing...）在 Android 保持英文诊断原文以便排障核对。",
+    "states": [
+      "normal",
+      "loading",
+      "empty",
+      "submitting",
+      "error"
+    ],
+    "labels": {
+      "normal": "正常（连接事件流）",
+      "loading": "加载（读取持久化日志）",
+      "empty": "空：暂无连接事件",
+      "submitting": "提交中：正在发送报告",
+      "error": "错误：发送失败可重试"
+    }
+  },
+  {
+    "n": "22",
+    "short": "protocol-block",
+    "name": "协议不兼容拦截页",
+    "android": "src/components/host-connection/ProtocolBlockScreen.tsx、HostProtocolGate.tsx、src/host-update-notice/HostUpdateNotice.tsx",
+    "comps": "NavDestination 全屏拦截页（无返回栏，防绕过）、卡片容器 + Button",
+    "sizes": "卡片圆角 radius_surface 16、内边距 space_lg 16；主/次按钮高 44 radius_control 12",
+    "tokens": "bg_base, bg_panel, bg_raised, border_subtle, surface_bright, text_primary, text_secondary, text_muted, text_title, text_body, text_meta, radius_surface, radius_control, space_sm, space_md, space_lg",
+    "stateNote": "严格对应 ProtocolBlockScreen.tsx 两种布局：手机端需更新为左对齐卡片式，桌面端需更新为居中图标提示式。鸿蒙更新渠道文案待用户确认分发渠道后定稿。",
+    "states": [
+      "normal",
+      "loading",
+      "empty",
+      "error"
+    ],
+    "labels": {
+      "normal": "手机端过旧拦截（update-mobile）",
+      "loading": "加载：协议握手检查（HostProtocolGate）",
+      "empty": "缓存过旧需重连刷新（refresh-bundle）",
+      "error": "桌面端过旧拦截（update-desktop）"
+    }
+  }
+]

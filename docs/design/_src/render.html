@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>DS-01 render</title>
+<script src="lib.js"></script><script src="s1.js"></script><script src="s2.js"></script><script src="s3.js"></script>
+</head><body>
+<script>
+(function(){
+  const Qs = new URLSearchParams(location.search);
+  if (Qs.get('manifest') === '1') {
+    const m = PAGES.map(p => ({ n:p.n, short:p.short, name:p.name, android:p.android, comps:p.comps, sizes:p.sizes, tokens:p.tokens, stateNote:p.stateNote||'', states:Object.keys(p.states), labels:p.labels||{} }));
+    document.body.innerHTML = '<pre id="m">' + JSON.stringify(m) + '</pre>';
+    return;
+  }
+  OPT.sw = +(Qs.get('sw') || OPT.w);
+  const page = PAGES.find(p => p.n === OPT.id || p.short === OPT.id);
+  const st = document.createElement('style');
+  st.textContent = css();
+  document.head.appendChild(st);
+  const fix = document.createElement('style');
+  fix.textContent = `.screen{width:${OPT.sw}px!important}`;
+  document.head.appendChild(fix);
+  const html = page.states[OPT.state]();
+  if (OPT.spec) {
+    const rows = [
+      ['Android 参照源文件', page.android],
+      ['HDS / ArkUI 组件映射', page.comps],
+      ['关键尺寸（vp / fp）', page.sizes],
+      ['引用 DESIGN.md 令牌', page.tokens],
+      ['沉浸光感与降级', '仅用于 DESIGN.md 第 4 节容器层（标题栏 / HdsTabs / 底部工具条 / bindSheet / Menu / 对话框）；不支持设备经 MaterialUtil 回退实色 + 细线'],
+      ['本组已含状态', Object.keys(page.states).map(k => (page.labels && page.labels[k]) || k).join(' ｜ ')],
+      ['设计说明', page.stateNote || '—']
+    ];
+    document.body.innerHTML = `<div style="display:flex;width:${OPT.w}px;height:${OPT.h}px;background:var(--grouped_page);color:var(--text_primary)">
+      <div style="width:${OPT.sw}px;height:${OPT.h}px;flex:none;border-right:1px solid var(--border_subtle)">${html}</div>
+      <div style="flex:1;padding:20px 22px;overflow:hidden;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border_subtle)">
+          <span style="font-size:16px;font-weight:700">B1-${page.n} ${page.name}</span>
+          <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--translucent_fill);color:var(--text_secondary)">${OPT.theme === 'dark' ? '深色 Dark' : '浅色 Light'} · 360×780 vp</span>
+        </div>
+        ${rows.map(([k, v]) => `<div style="background:var(--sheet_group);border:1px solid var(--border_subtle);border-radius:12px;padding:8px 12px"><div style="font-size:11px;font-weight:600;color:var(--accent_blue);margin-bottom:2px">${k}</div><div style="font-size:12px;line-height:1.45;color:var(--text_secondary);word-break:break-word">${v}</div></div>`).join('')}
+      </div>
+    </div>`;
+  } else {
+    document.body.innerHTML = html;
+  }
+})();
+</script></body></html>

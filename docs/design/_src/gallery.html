@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>Orca 鸿蒙版批次 1 设计稿总览（DS-01）</title>
+<script src="lib.js"></script><script src="s1.js"></script><script src="s2.js"></script><script src="s3.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"HarmonyOS Sans SC","Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;background:#0a0a0a;color:#fafafa;display:flex;height:100vh;overflow:hidden}
+  aside{width:296px;background:#171717;border-right:1px solid rgba(255,255,255,0.07);display:flex;flex-direction:column;flex:none}
+  .ahd{padding:16px;border-bottom:1px solid rgba(255,255,255,0.07)}
+  .ahd h1{font-size:16px;font-weight:700}.ahd p{font-size:12px;color:#acacac;margin-top:4px}
+  .plist{flex:1;overflow-y:auto;padding:8px}
+  .pi{padding:10px 12px;border-radius:12px;cursor:pointer;display:flex;gap:8px;align-items:baseline;font-size:13px;color:#acacac}
+  .pi:hover{background:#262626;color:#fafafa}
+  .pi.on{background:#3276f2;color:#ffffff;font-weight:600}
+  .pi .num{font-family:Consolas,monospace;font-size:12px;opacity:.8}
+  main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+  .tbar{padding:12px 20px;background:#171717;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .grpbtn{display:inline-flex;background:#262626;padding:2px;border-radius:10px;gap:2px}
+  .grpbtn button{border:0;background:transparent;color:#acacac;padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;font-weight:500}
+  .grpbtn button.on{background:#fafafa;color:#0a0a0a;font-weight:600}
+  .stage{flex:1;overflow:auto;padding:24px;display:flex;gap:24px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+  .fbox{display:flex;flex-direction:column;gap:8px;align-items:center}
+  .flbl{font-size:12px;color:#acacac;font-weight:600}
+  iframe{border:1px solid rgba(255,255,255,0.14);border-radius:24px;background:#0a0a0a}
+  .spec{width:360px;background:#171717;border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .spec h3{font-size:15px;font-weight:600}.skv{background:#262626;border-radius:12px;padding:10px 12px}
+  .skv b{display:block;font-size:11px;color:#3276f2;margin-bottom:3px}.skv span{font-size:12px;color:#fafafa;line-height:1.45;word-break:break-word}
+</style></head><body>
+<aside><div class="ahd"><h1>Orca 鸿蒙版 · DS-01</h1><p>批次 1 全部页面（01–22）交互审稿台</p></div><div class="plist" id="plist"></div></aside>
+<main>
+  <div class="tbar">
+    <div class="grpbtn" id="states"></div>
+    <div class="grpbtn" id="themes"><button data-v="both" class="on">浅色 + 深色</button><button data-v="light">仅浅色</button><button data-v="dark">仅深色</button></div>
+    <div class="grpbtn" id="widths"><button data-v="360" class="on">360 vp</button><button data-v="320">320 vp 窄屏</button></div>
+    <div class="grpbtn" id="mats"><button data-v="1" class="on">沉浸光感开</button><button data-v="0">无材质降级</button></div>
+    <div class="grpbtn" id="langs"><button data-v="zh" class="on">简体中文</button><button data-v="en">English</button></div>
+  </div>
+  <div class="stage" id="stage"></div>
+</main>
+<script>
+  let cur = PAGES[5], st = 'normal', th = 'both', w = 360, mat = '1', lang = 'zh';
+  const plist = document.getElementById('plist'), states = document.getElementById('states'), stage = document.getElementById('stage');
+  function renderNav(){
+    plist.innerHTML = PAGES.map(p => `<div class="pi ${p.n===cur.n?'on':''}" data-n="${p.n}"><span class="num">B1-${p.n}</span><span>${p.name}</span></div>`).join('');
+    plist.querySelectorAll('.pi').forEach(el => el.onclick = () => { cur = PAGES.find(x => x.n === el.dataset.n); st = Object.keys(cur.states)[0]; renderNav(); renderStates(); renderStage(); });
+  }
+  function renderStates(){
+    const keys = Object.keys(cur.states);
+    if (!keys.includes(st)) st = keys[0];
+    states.innerHTML = keys.map(k => `<button data-s="${k}" class="${k===st?'on':''}">${(cur.labels&&cur.labels[k])||k}</button>`).join('');
+    states.querySelectorAll('button').forEach(b => b.onclick = () => { st = b.dataset.s; renderStates(); renderStage(); });
+  }
+  function bindGrp(id, cb){
+    const g = document.getElementById(id);
+    g.querySelectorAll('button').forEach(b => b.onclick = () => { g.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); cb(b.dataset.v); renderStage(); });
+  }
+  bindGrp('themes', v => th = v); bindGrp('widths', v => w = +v); bindGrp('mats', v => mat = v); bindGrp('langs', v => lang = v);
+  function renderStage(){
+    const ts = th === 'both' ? ['light', 'dark'] : [th];
+    stage.innerHTML = ts.map(t => `<div class="fbox"><div class="flbl">B1-${cur.n}-${cur.short}-${t}${st==='normal'?'':'-'+st} (${w}×780 vp)</div><iframe width="${w}" height="780" src="render.html?id=${cur.n}&state=${st}&theme=${t}&w=${w}&mat=${mat}&lang=${lang}"></iframe></div>`).join('') +
+      `<div class="spec"><h3>B1-${cur.n} ${cur.name}</h3>
+        <div class="skv"><b>Android 参照源文件</b><span>${cur.android}</span></div>
+        <div class="skv"><b>HDS / ArkUI 组件</b><span>${cur.comps}</span></div>
+        <div class="skv"><b>关键尺寸</b><span>${cur.sizes}</span></div>
+        <div class="skv"><b>引用 DESIGN.md 令牌</b><span>${cur.tokens}</span></div>
+        <div class="skv"><b>设计说明</b><span>${cur.stateNote || '—'}</span></div></div>`;
+  }
+  renderNav(); renderStates(); renderStage();
+</script></body></html>
