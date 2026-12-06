@@ -57,3 +57,71 @@
 - 设计范围比实施范围宽一档：设计稿同时覆盖 P1 页面，便于后续里程碑直接取用；P2 只画入口与空态。
 - 原因：先保证“配对 → 看状态 → 回复 agent”的核心闭环，再按切片补齐对等功能。
 - 受影响资料：PRD 第 4 节、DESIGN.md 第 10 节页面清单、路线图。
+
+### D-003：状态管理与工程目录约定
+
+- 日期与状态：2026-12-02，**已采纳**（M0-01 提出；用户 2026-12-02 回复“5 项决策都按你的建议来，放行 M0-02”，确认包括本决策在内的全部建议）。
+- 背景与需要解决的问题：M0-03 起要建正式工程骨架，必须定状态管理模型（ArkUI V1 / V2 装饰器）与模块/目录约定，否则编码规范无法执行。
+- 已知事实与约束：
+  - SDK（API 26）同时提供 V1（@Component/@State/@Link/@Provide，@since 7）与 V2（@ComponentV2/@Local/@Param/@Event/@ObservedV2/@Trace，@since 12；AppStorageV2/PersistenceV2 @since 12）；两套装饰器不得在同一组件内混用；跨数据互操作只有 API 19+ 的 `UIUtils.makeV1Observed` / `enableV2Compatibility`。
+  - 项目技能 `harmonyos-immersive-light` 的 HDS 示例统一用 V2；`harmonyos-arkui-app-architecture` 的架构示例是 V1，两者不同源。
+  - HDS 组件（`@kit.UIDesignKit`）声明确认与状态管理无绑定；HdsNavigation/HdsNavDestination @since 5.1.0(18)、HdsTabs @since 6.0.0(20)。
+  - 工程为单一 `phone` 形态、空模板起步，无多包复用诉求。
+- 备选方案及主要利弊：
+  - A V1：生态示例多、团队更熟；但 HDS 示例（V2）不可直接复用，且官方后续投入在 V2。
+  - B V2（建议）：HDS 示例同源、新工程无迁移成本；代价是部分旧教程/示例不适用，需要本项目的 V2 编写约定。
+  - 模块：单 entry HAP + 目录分层（建议）vs 拆 HAR/HSP（多包复用与按需加载才需要，首期无诉求）。
+- 结论（已采纳）：状态管理用 **V2 装饰器**；工程保持 **单 `entry` HAP**，以 `core/`（crypto、transport、store）+ `features/` + `ui/` + `shared/` 目录分层与依赖方向约束边界（详见技术设计第 3 节）；共享 TS 按 ArkTS 语法手动移植，文件头注明来源。
+- 原因：HDS 示例即 V2，新工程无历史包袱，避免 V1/V2 混用陷阱；单包 + 目录分层足以支撑首期，拆包留到 M6 前按实际诉求评估。
+- 代价与风险：V1 示例不能直接抄；HDS+V2 组合需 M0-03 用占位页编译验证；若后续要拆 HAR，目录已按层分好，迁移成本可控。
+- 受影响资料：技术设计第 2.2 节（状态管理、共享 TS 复用行）、第 3 节；CLAUDE.md 第 6 节（M0 技能）；M0-03 起的编码约定。
+- 正文同步情况：技术设计第 2.2、3 节已按已采纳状态更新（2026-12-02）。
+
+### D-004：M2 终端范围与流量/输入策略（已采纳）
+
+- 日期与状态：2026-12-05，**已采纳**（随 M2-01 验收，用户 2026-12-05 确认）。
+- 范围：M2 只做终端会话与终端标签；Chat（HM-F06）、Quick Commands（HM-F12）与终端设置完整页（M3）不在 M2。
+- 结论：
+  - 会话标签以 `session.tabs.list/subscribe` 为准，M2 只展示 `type==='terminal'`；空态“新建终端”用 `session.tabs.createTerminal`，不调用裸 `terminal.create`。
+  - 批量关闭当前/其他/左侧/右侧终端标签纳入 M2：客户端选中终端标签后逐项 `session.tabs.close`，确认/停止确认后执行；不使用 `terminal.closeAll`（会关闭整个工作区终端）。聊天切换隐藏（HM-F06）；桌面/手机显示模式用 `terminal.setDisplayMode` 在 M2 实现。
+  - 输出流 **不声明** `terminal.subscribe.capabilities.outputAck`：原生 ArkWeb bridge 无 `onParsed`，Android 同为 legacy；若宿主 credit 策略要求 ack，后续单独提案。
+  - `rpc.staged-reply.v1` 与 `transport.compressed-frames.v1` 不在 M2 声明；terminal/session 列表预期单帧，`reply_staged`/`reply_too_large` 报错；M2-05 先做未压缩 1 MB/30 分钟实测，证据不足再另行提案。
+  - 字号键 `orca:terminalTextScale`（十进制 scale；手机默认 13px/1.0、平板 15px；8–26px 整点）；`orca:terminalFontStyle` 留 M3。
+  - Mock 只支持 session.tabs/terminal 的 list/subscribe/send/unsubscribe；创建/关闭/改名/清空/ack/openInputSession/视口/显示模式必须在用户真实桌面验证。
+- 原因：复用 Android 已验证的 session tab + terminal stream 语义，避免引入不必要的 staged reply/压缩复杂度；批量关闭不依赖桌面新方法；Mock 不可验证的能力明确留给真实桌面。
+- 受影响资料：PRD HM-F04、API 2.9、数据库设计终端字号行、PLAN-M2、技术设计终端行。
+- 正文同步情况：PRD/API/数据库设计/PLAN-M2/技术设计已按采纳结论写入（2026-12-05）。
+- 实现备注：M2-05 结论：原生 ArkWeb bridge 会丢弃 `write` 的 `onParsed`，Android 同样不启用 `outputAck`；M2 的 `terminal.subscribe` **不声明 outputAck**，宿主走 legacy 流。M2-05 以未压缩 legacy 路径做稳定性实测；若真实宿主 credit 策略要求 ack，另行提案页面级解析回执，不伪造 ack。
+
+### D-005：M3 诊断报告去向、互联网检查与后台韧性策略（已采纳）
+
+- 日期与状态：2026-12-05，**已采纳**（用户 2026-12-05 确认 M3-01 并按建议 A 接受）。
+- 背景与需要解决的问题：Android 的“向 Orca 发送报告”会 POST 到 `https://orca.dev/v1/feedback`（`mobile/src/diagnostics/connection-diagnostics-submission.ts:3`），排障“互联网”检查请求 `https://dns.google/resolve`（`mobile/src/diagnostics/use-troubleshoot-diagnostics.ts:106`）；本项目规则禁止访问 Orca 生产服务，且不希望引入第三方依赖。鸿蒙后台网络会被系统冻结，需要确定重连与锁屏策略。
+- 已知事实与约束：
+  - 诊断报告已完成脱敏且有 64 KiB 上限（`connection-diagnostics-report.ts`、`connection-diagnostics-submission.ts`）；Android 仅在用户点击后发送。
+  - 连接日志脱敏覆盖 deviceToken/resumeToken/authorization/credential/token/publicKeyB64、URL userinfo（`connection-log-redaction.ts`）；M3-01 追加配对码与路径用户名。
+  - 网络 API：`connection.getDefaultNet`/`getNetCapabilities`（`@ohos.net.connection`，`@since 8/9`；需 `ohos.permission.GET_NETWORK_INFO`）；无需 dns.google。
+  - 生命周期：`UIAbility.onForeground/onBackground` 已存在；设备令牌 `DEVICE_UNLOCKED`，锁屏可能读不到（数据库设计 §3）。
+- 选项与建议：
+  - **诊断报告（建议 A）**：首期只本地生成脱敏报告，提供“复制报告”和系统分享，不发起任何网络请求；B1-21 的“向 Orca 发送报告”改为“分享报告/复制报告”，`submitting/sent/failed` 改为复制/分享结果，按设计偏差记录。B 直发 Orca 需用户明确授权并限定测试范围；C 隐藏发送入口。
+  - **互联网检查（建议 A）**：用系统默认网络 + `NET_CAPABILITY_INTERNET` 判定；检查失败/权限缺失用 warn。B 保留 dns.google 请求需用户明确授权；C 删除该检查。
+  - **后台策略（建议 A）**：不申请长时后台任务/保活；回前台立即检查并重连，网络变化主动断开重连；锁屏令牌不可读时不重连。B 申请长时任务/后台保活（上架审核、耗电与被系统终止风险）。
+- 原因：避免未经授权访问 Orca 生产服务与第三方；与 M2“断线不缓存重放、未知投递保留草稿、不自动重试”一致；鸿蒙后台冻结下保活不可依赖。
+- 影响：B1-21 状态/文案、排障页联网判定、M3-06 韧性实现、隐私与上架说明。
+- 正文同步情况：PRD HM-F15/HM-F02 与 PLAN-M3 已按建议 A 回写（2026-12-05）。
+
+
+### D-006：Relay 凭据分键存储与配对自动竞速（已采纳，2026-12-06）
+
+- 日期与状态：2026-12-06，**已采纳**（M4-01 契约细化提出；用户 2026-12-06 验收 M4-01 时确认本方案与“自动竞速、无手动路径开关”）。
+- 背景与问题：M4 需在鸿蒙 Asset 单条 Value ≤ 1024 B（M0-05 实测）的约束下保存 Android `MobileRelayCredentialBundle` 的 `deviceToken`、`current`/`grace`/`pending` resume token、invite token 与 journal；Android 单条 JSON 满载约 700–900 B，直接照搬可能因 JSON/编码开销越界。
+- 已知事实：Asset 单条 1024 B 成功、1536 B 起报 401；Preferences 单条上限 16 MB 且无秘密存储保证；`DEVICE_UNLOCKED` 锁屏读失败；Relay token 为 43 字符 base64url；Android overlay/journal 均为非秘密元数据。
+- 提议：
+  - **秘密 token 分键存 Asset**：current/grace/pending、pairing journal 的 device/invite/pending resume、direct-upgrade pending 各一别名，单条目标 ≤256 B；
+  - **非秘密元数据存 Preferences**：版本/hash/expiresAt/reqId/hostId/relay endpoint、journal metadata、overlay；token 不进入 Preferences/日志；
+  - **配对自动竞速**：直连与 Relay 并行，直连优先、不增加手动开关（已由用户 2026-12-06 确认）；
+  - overlay 最后发布，凭据与 overlay 必须成对；移除主机按“意图→overlay→元数据→Asset→主机→日志”的顺序清理。
+- 原因：满足 Asset 硬上限、保留崩溃恢复/幂等安装与安全清理；避免把大 JSON 写入系统凭据存储。
+- 代价与风险：读写跨两个存储，需保证成对与恢复顺序；锁屏时只能暂停；M4-02 必须补单测/设备自检。
+- 受影响资料：数据库设计 §3.2、API §2.10、M4-02/M4-03、PLAN-M4。
+- 正文同步情况：数据库设计 §3.2 与 API §2.10 已按本方案写入（2026-12-06）；用户 2026-12-06 验收 M4-01 时确认，状态改为已采纳。

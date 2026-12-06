@@ -1,0 +1,78 @@
+# M0-06 TransportProbe run (2026-12-04); mock auth-token line redacted
+$ npx tsx scripts/mock-server.ts
+[mock] Orca mock server listening on ws://localhost:6769
+[mock] Server public key (base64): GB2rTnbrFpDoST0n0+n9ncMtUMD8G6Mi3E1xXJSuxSM=
+[mock] Scenario: 2 repos, 2 worktrees, 0ms default RPC delay
+[mock] E2EE enabled — clients must send e2ee_hello before RPC
+[mock] Client connected — waiting for e2ee_hello
+[mock] Client disconnected
+[mock] Client connected — waiting for e2ee_hello
+[mock] E2EE key exchange complete — waiting for encrypted auth
+[mock] E2EE authentication complete
+[mock] status.get (id: rpc-1-1796390906825)
+[mock] status.get (id: rpc-2-1796390906831)
+[mock] worktree.ps (id: rpc-3-1796390906836)
+[mock] Client disconnected
+[mock] Client connected — waiting for e2ee_hello
+[mock] Client disconnected
+[mock] Client connected — waiting for e2ee_hello
+[mock] E2EE key exchange complete — waiting for encrypted auth
+[mock] E2EE authentication complete
+[mock] status.get (id: rpc-1-1796391056894)
+[mock] status.get (id: rpc-2-1796391056897)
+[mock] worktree.ps (id: rpc-3-1796391056899)
+[mock] Client disconnected
+[mock] Client connected — waiting for e2ee_hello
+[mock] Client disconnected
+[mock] Client connected — waiting for e2ee_hello
+[mock] E2EE key exchange complete — waiting for encrypted auth
+[mock] E2EE authentication complete
+[mock] status.get (id: rpc-1-1796391177699)
+[mock] status.get (id: rpc-2-1796391177709)
+[mock] worktree.ps (id: rpc-3-1796391177714)
+[mock] Client disconnected
+[mock] Client connected — waiting for e2ee_hello
+[mock] Client disconnected
+[mock] Client connected — waiting for e2ee_hello
+[mock] E2EE key exchange complete — waiting for encrypted auth
+[mock] E2EE authentication complete
+[mock] status.get (id: rpc-1-1796391256534)
+[mock] status.get (id: rpc-2-1796391256543)
+[mock] worktree.ps (id: rpc-3-1796391256547)
+[mock] Client disconnected
+[mock] Client connected — waiting for e2ee_hello
+[mock] Client disconnected
+[mock] Client connected — waiting for e2ee_hello
+[mock] E2EE key exchange complete — waiting for encrypted auth
+[mock] E2EE authentication complete
+[mock] status.get (id: rpc-1-1796391322104)
+[mock] status.get (id: rpc-2-1796391322110)
+[mock] worktree.ps (id: rpc-3-1796391322115)
+[mock] Client disconnected
+[mock] Client connected — waiting for e2ee_hello
+[mock] Client disconnected
+[mock] Client connected — waiting for e2ee_hello
+[mock] E2EE key exchange complete — waiting for encrypted auth
+[mock] E2EE authentication complete
+[mock] status.get (id: rpc-1-1796391397024)
+[mock] status.get (id: rpc-2-1796391397030)
+[mock] worktree.ps (id: rpc-3-1796391397040)
+[mock] Client disconnected
+[mock] Client connected — waiting for e2ee_hello
+[mock] Client disconnected
+[mock] Client connected — waiting for e2ee_hello
+[mock] E2EE key exchange complete — waiting for encrypted auth
+[mock] E2EE authentication complete
+[mock] status.get (id: rpc-1-1796391462850)
+[mock] status.get (id: rpc-2-1796391462854)
+[mock] worktree.ps (id: rpc-3-1796391462860)
+[mock] Client disconnected
+[mock] Client connected — waiting for e2ee_hello
+[mock] Client disconnected
+[mock] Client connected — waiting for e2ee_hello
+[mock] E2EE key exchange complete — waiting for encrypted auth
+[mock] E2EE authentication complete
+[mock] status.get (id: rpc-1-1796391517842)
+[mock] status.get (id: rpc-2-1796391517847)
+[mock] worktree.ps (id: rpc-3-1796391517854)
+[mock] Client disconnected

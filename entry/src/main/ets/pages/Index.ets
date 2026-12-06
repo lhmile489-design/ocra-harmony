@@ -1,23 +1,17 @@
-@Entry
-@Component
-struct Index {
-  @State message: string = 'Hello World';
+import { HomeFrameContent } from '../features/home/HomeFrame';
 
+/**
+ * 应用入口：B1-06 首页框架。
+ * 设计依据见 docs/design/B1-06-home-frame-*-spec.png；M1-02 只交付框架与状态稿。
+ */
+@Entry
+@ComponentV2
+struct Index {
   build() {
-    RelativeContainer() {
-      Text(this.message)
-        .id('HelloWorld')
-        .fontSize($r('app.float.page_text_font_size'))
-        .fontWeight(FontWeight.Bold)
-        .alignRules({
-          center: { anchor: '__container__', align: VerticalAlign.Center },
-          middle: { anchor: '__container__', align: HorizontalAlign.Center }
-        })
-        .onClick(() => {
-          this.message = 'Welcome';
-        })
+    Column() {
+      HomeFrameContent()
     }
-    .height('100%')
     .width('100%')
+    .height('100%')
   }
 }

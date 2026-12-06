@@ -2,15 +2,1275 @@
   "string": [
     {
       "name": "module_desc",
-      "value": "module description"
+      "value": "Orca 鸿蒙版"
     },
     {
       "name": "EntryAbility_desc",
-      "value": "description"
+      "value": "Orca 鸿蒙版"
     },
     {
       "name": "EntryAbility_label",
-      "value": "label"
+      "value": "Orca"
+    },
+    {
+      "name": "camera_permission_reason",
+      "value": "用于扫描电脑上的配对二维码"
+    },
+    {
+      "name": "devtools_title",
+      "value": "M0 工程自检（临时入口；M3 设置页将替换）"
+    },
+    {
+      "name": "devtools_crypto",
+      "value": "加密向量自检"
+    },
+    {
+      "name": "devtools_storage",
+      "value": "存储自检"
+    },
+    {
+      "name": "devtools_transport",
+      "value": "传输自检"
+    },
+    {
+      "name": "devtools_probe",
+      "value": "连接探针"
+    },
+    {
+      "name": "devtools_terminal",
+      "value": "终端引擎自检"
+    },
+    {
+      "name": "devtools_page_title",
+      "value": "开发自检（M0 脚手架）"
+    },
+    {
+      "name": "devtools_language",
+      "value": "语言"
+    },
+    {
+      "name": "devtools_language_system",
+      "value": "跟随系统"
+    },
+    {
+      "name": "devtools_language_zh",
+      "value": "简体中文"
+    },
+    {
+      "name": "devtools_language_en",
+      "value": "English"
+    },
+    {
+      "name": "hosts_state_connected",
+      "value": "已连接"
+    },
+    {
+      "name": "hosts_state_connecting",
+      "value": "正在连接…"
+    },
+    {
+      "name": "hosts_state_auth_failed",
+      "value": "配对失效"
+    },
+    {
+      "name": "hosts_state_update",
+      "value": "需要更新 Orca"
+    },
+    {
+      "name": "hosts_state_offline",
+      "value": "未连接"
+    },
+    {
+      "name": "hosts_host_options_later",
+      "value": "主机选项将在后续提供"
+    },
+    {
+      "name": "hosts_pair_invalid",
+      "value": "配对失效，请重新配对"
+    },
+    {
+      "name": "hosts_back_list",
+      "value": "返回主机列表"
+    },
+    {
+      "name": "hosts_reconnecting",
+      "value": "连接已断开，正在重连…"
+    },
+    {
+      "name": "hosts_retry",
+      "value": "重试"
+    },
+    {
+      "name": "hosts_needs_you",
+      "value": "需要你"
+    },
+    {
+      "name": "hosts_no_matching",
+      "value": "没有匹配的工作区"
+    },
+    {
+      "name": "hosts_no_workspaces",
+      "value": "暂无工作区"
+    },
+    {
+      "name": "hosts_change_keyword",
+      "value": "换个关键词或清除搜索"
+    },
+    {
+      "name": "hosts_open_workspace_hint",
+      "value": "在电脑上打开工作区后会显示在这里"
+    },
+    {
+      "name": "hosts_filter_later",
+      "value": "筛选将在后续提供"
+    },
+    {
+      "name": "hosts_search",
+      "value": "搜索"
+    },
+    {
+      "name": "hosts_new_workspace_later",
+      "value": "新建工作区将在 M2 提供"
+    },
+    {
+      "name": "hosts_pinned",
+      "value": "已固定"
+    },
+    {
+      "name": "hosts_in_progress",
+      "value": "进行中"
+    },
+    {
+      "name": "hosts_in_review",
+      "value": "评审中"
+    },
+    {
+      "name": "agents_all_computers",
+      "value": "全部电脑"
+    },
+    {
+      "name": "agents_needs_you",
+      "value": "需要你"
+    },
+    {
+      "name": "agents_clear",
+      "value": "清除"
+    },
+    {
+      "name": "agents_clear_later",
+      "value": "清除已完成将在后续提供"
+    },
+    {
+      "name": "agents_no_matching",
+      "value": "没有匹配的智能体"
+    },
+    {
+      "name": "agents_no_running",
+      "value": "没有运行中的智能体"
+    },
+    {
+      "name": "agents_change_keyword",
+      "value": "换个关键词或清除搜索"
+    },
+    {
+      "name": "agents_launch_hint",
+      "value": "在任意工作区启动智能体后会显示在这里"
+    },
+    {
+      "name": "agents_search",
+      "value": "搜索智能体"
+    },
+    {
+      "name": "agents_new_workspace_later",
+      "value": "新建工作区将在 M2 提供"
+    },
+    {
+      "name": "agents_computer_offline",
+      "value": "未连接电脑"
+    },
+    {
+      "name": "agents_status_hint",
+      "value": "电脑连接后，智能体状态会显示在这里"
+    },
+    {
+      "name": "agents_working",
+      "value": "工作中"
+    },
+    {
+      "name": "agents_done",
+      "value": "已完成"
+    },
+    {
+      "name": "pair_enter_code",
+      "value": "请输入配对码"
+    },
+    {
+      "name": "pair_other_orca",
+      "value": "这是给另一台 Orca 的链接，请在 Orca Mobile 中使用配对码"
+    },
+    {
+      "name": "pair_code_too_long",
+      "value": "配对码过长，请重新复制"
+    },
+    {
+      "name": "pair_version_unsupported",
+      "value": "配对码版本不受支持，请升级应用或电脑端 Orca"
+    },
+    {
+      "name": "pair_format_invalid",
+      "value": "配对码格式不正确，请从电脑上重新复制"
+    },
+    {
+      "name": "pair_timeout_25s",
+      "value": "你的电脑在 25 秒内没有响应"
+    },
+    {
+      "name": "pair_code_invalid",
+      "value": "配对码无效、已过期或已被使用"
+    },
+    {
+      "name": "pair_connect_timeout",
+      "value": "连接超时，请确认电脑在线并在同一网络后重试"
+    },
+    {
+      "name": "pair_save_failed",
+      "value": "保存配对信息失败，请重试"
+    },
+    {
+      "name": "pair_cannot_connect",
+      "value": "无法连接到电脑，请确认电脑在线并在同一网络"
+    },
+    {
+      "name": "terminal_copied",
+      "value": "已复制"
+    },
+    {
+      "name": "terminal_copy_failed",
+      "value": "复制失败"
+    },
+    {
+      "name": "m3_000",
+      "value": "动态"
+    },
+    {
+      "name": "m3_001",
+      "value": "智能体"
+    },
+    {
+      "name": "m3_002",
+      "value": "使用情况"
+    },
+    {
+      "name": "m3_003",
+      "value": "自动化"
+    },
+    {
+      "name": "m3_004",
+      "value": "新建功能将在 M1-06 提供"
+    },
+    {
+      "name": "m3_005",
+      "value": "活跃"
+    },
+    {
+      "name": "m3_006",
+      "value": "查看所有智能体"
+    },
+    {
+      "name": "m3_007",
+      "value": "电脑"
+    },
+    {
+      "name": "m3_008",
+      "value": "需要你"
+    },
+    {
+      "name": "m3_009",
+      "value": "主机页将在 M1-05 提供"
+    },
+    {
+      "name": "m3_010",
+      "value": "正在连接…"
+    },
+    {
+      "name": "m3_011",
+      "value": "需要更新 Orca · 点按查看"
+    },
+    {
+      "name": "m3_012",
+      "value": "配对失效，请重新配对"
+    },
+    {
+      "name": "m3_013",
+      "value": "无法连接 · 点按重试"
+    },
+    {
+      "name": "m3_014",
+      "value": "这台电脑"
+    },
+    {
+      "name": "m3_015",
+      "value": "已移除主机"
+    },
+    {
+      "name": "m3_016",
+      "value": "移除失败，请重试"
+    },
+    {
+      "name": "m3_017",
+      "value": "重新连接"
+    },
+    {
+      "name": "m3_018",
+      "value": "断开连接"
+    },
+    {
+      "name": "m3_019",
+      "value": "网络诊断"
+    },
+    {
+      "name": "m3_020",
+      "value": "网络诊断将在 M2 提供"
+    },
+    {
+      "name": "m3_021",
+      "value": "编辑主机"
+    },
+    {
+      "name": "m3_022",
+      "value": "移除"
+    },
+    {
+      "name": "m3_023",
+      "value": "移除主机？"
+    },
+    {
+      "name": "m3_024",
+      "value": "取消"
+    },
+    {
+      "name": "m3_025",
+      "value": "配对电脑"
+    },
+    {
+      "name": "m3_026",
+      "value": "任务"
+    },
+    {
+      "name": "m3_027",
+      "value": "正在重新连接…"
+    },
+    {
+      "name": "m3_028",
+      "value": "已显示的数据可能已过期"
+    },
+    {
+      "name": "m3_029",
+      "value": "重试"
+    },
+    {
+      "name": "m3_030",
+      "value": "重连将在 M1-05 接入"
+    },
+    {
+      "name": "m3_031",
+      "value": "连接你的电脑"
+    },
+    {
+      "name": "m3_032",
+      "value": "在电脑上打开 Orca，然后前往“设置” → “移动端”"
+    },
+    {
+      "name": "m3_033",
+      "value": "扫描二维码"
+    },
+    {
+      "name": "m3_034",
+      "value": "粘贴配对码"
+    },
+    {
+      "name": "m3_035",
+      "value": "M1-06 将在此接入"
+    },
+    {
+      "name": "m3_036",
+      "value": "保存失败，请重试"
+    },
+    {
+      "name": "m3_037",
+      "value": "名称"
+    },
+    {
+      "name": "m3_038",
+      "value": "地址"
+    },
+    {
+      "name": "m3_039",
+      "value": "Orca 版本"
+    },
+    {
+      "name": "m3_040",
+      "value": "已是最新"
+    },
+    {
+      "name": "m3_041",
+      "value": "主机未提供版本信息"
+    },
+    {
+      "name": "m3_042",
+      "value": "未连接，版本未知"
+    },
+    {
+      "name": "m3_043",
+      "value": "移除主机"
+    },
+    {
+      "name": "m3_044",
+      "value": "主机不存在"
+    },
+    {
+      "name": "m3_045",
+      "value": "这台电脑可能已被移除"
+    },
+    {
+      "name": "m3_046",
+      "value": "返回主机列表"
+    },
+    {
+      "name": "m3_047",
+      "value": "将删除这台电脑的配对凭据，之后需要重新配对才能连接。"
+    },
+    {
+      "name": "m3_048",
+      "value": "请输入电脑地址"
+    },
+    {
+      "name": "m3_049",
+      "value": "地址格式不正确"
+    },
+    {
+      "name": "m3_050",
+      "value": "IP 地址格式不正确"
+    },
+    {
+      "name": "m3_051",
+      "value": "IPv6 地址请使用 [地址]:端口 格式"
+    },
+    {
+      "name": "m3_052",
+      "value": "主机名格式不正确"
+    },
+    {
+      "name": "m3_053",
+      "value": "只支持 ws:// 或 wss:// 地址"
+    },
+    {
+      "name": "m3_054",
+      "value": "地址不能包含路径或查询参数"
+    },
+    {
+      "name": "m3_055",
+      "value": "地址不能包含用户名或密码"
+    },
+    {
+      "name": "m3_056",
+      "value": "IPv6 地址格式不正确"
+    },
+    {
+      "name": "m3_057",
+      "value": "端口必须是 1–65535"
+    },
+    {
+      "name": "m3_058",
+      "value": "地址不能包含路径、查询或用户信息"
+    },
+    {
+      "name": "m3_059",
+      "value": "更新渠道将在 M6 发布阶段提供"
+    },
+    {
+      "name": "m3_060",
+      "value": "更新 Orca Mobile"
+    },
+    {
+      "name": "m3_061",
+      "value": "此主机需要更新版本的 Orca Mobile。请前往华为应用市场更新 Orca Mobile，然后重新连接此主机"
+    },
+    {
+      "name": "m3_062",
+      "value": "前往更新"
+    },
+    {
+      "name": "m3_063",
+      "value": "已经更新？请返回“主机”并刷新连接。如果仍显示此消息，请移除此主机并重新配对"
+    },
+    {
+      "name": "m3_064",
+      "value": "这部手机需要电脑上有更新版本的 Orca。请在电脑上打开 Orca 并检查更新"
+    },
+    {
+      "name": "m3_065",
+      "value": "以何种方式打开会话？"
+    },
+    {
+      "name": "m3_066",
+      "value": "你可以随时在“设置” → “聊天界面”中更改"
+    },
+    {
+      "name": "m3_067",
+      "value": "现在"
+    },
+    {
+      "name": "m3_068",
+      "value": "Codex 已完成"
+    },
+    {
+      "name": "m3_069",
+      "value": "测试已通过"
+    },
+    {
+      "name": "m3_070",
+      "value": "Claude 需要输入"
+    },
+    {
+      "name": "m3_071",
+      "value": "等待你的回应"
+    },
+    {
+      "name": "m3_072",
+      "value": "智能体需要你时，及时收到提醒"
+    },
+    {
+      "name": "m3_073",
+      "value": "电脑空闲时，如果智能体已完成或需要你处理，Orca 的推送服务会通知这部手机"
+    },
+    {
+      "name": "m3_074",
+      "value": "使用聊天界面"
+    },
+    {
+      "name": "m3_075",
+      "value": "继续使用终端"
+    },
+    {
+      "name": "m3_076",
+      "value": "启用通知"
+    },
+    {
+      "name": "m3_077",
+      "value": "暂不"
+    },
+    {
+      "name": "m3_078",
+      "value": "保存"
+    },
+    {
+      "name": "m3_079",
+      "value": "orca://pair?code=... 或粘贴配对码"
+    },
+    {
+      "name": "m3_080",
+      "value": "复制电脑上二维码下方显示的配对码"
+    },
+    {
+      "name": "m3_081",
+      "value": "正在连接..."
+    },
+    {
+      "name": "m3_082",
+      "value": "无法配对"
+    },
+    {
+      "name": "m3_083",
+      "value": "缺少配对码"
+    },
+    {
+      "name": "m3_084",
+      "value": "详情"
+    },
+    {
+      "name": "m3_085",
+      "value": "返回首页"
+    },
+    {
+      "name": "m3_086",
+      "value": "要与这台电脑配对吗？"
+    },
+    {
+      "name": "m3_087",
+      "value": "只与你信任的电脑配对"
+    },
+    {
+      "name": "m3_088",
+      "value": "配对"
+    },
+    {
+      "name": "m3_089",
+      "value": "当前设备不支持扫码"
+    },
+    {
+      "name": "m3_090",
+      "value": "二维码内容为空"
+    },
+    {
+      "name": "m3_091",
+      "value": "无法启动相机扫码"
+    },
+    {
+      "name": "m3_092",
+      "value": "将相机对准电脑上 Orca 中的二维码"
+    },
+    {
+      "name": "m3_093",
+      "value": "相机已关闭"
+    },
+    {
+      "name": "m3_094",
+      "value": "允许使用相机扫描，或粘贴配对码"
+    },
+    {
+      "name": "m3_095",
+      "value": "允许使用相机"
+    },
+    {
+      "name": "m3_096",
+      "value": "无法使用相机"
+    },
+    {
+      "name": "m3_097",
+      "value": "相机启动失败，请重试"
+    },
+    {
+      "name": "m3_098",
+      "value": "电脑未连接"
+    },
+    {
+      "name": "m3_099",
+      "value": "会话加载失败"
+    },
+    {
+      "name": "m3_100",
+      "value": "无法读取会话标签"
+    },
+    {
+      "name": "m3_101",
+      "value": "会话标签流中断"
+    },
+    {
+      "name": "m3_102",
+      "value": "会话标签订阅失败"
+    },
+    {
+      "name": "m3_103",
+      "value": "终端订阅失败"
+    },
+    {
+      "name": "m3_104",
+      "value": "新建终端失败"
+    },
+    {
+      "name": "m3_105",
+      "value": "名称不能为空"
+    },
+    {
+      "name": "m3_106",
+      "value": "重命名失败"
+    },
+    {
+      "name": "m3_107",
+      "value": "没有可关闭的标签"
+    },
+    {
+      "name": "m3_108",
+      "value": "已切换到桌面模式"
+    },
+    {
+      "name": "m3_109",
+      "value": "已切换到手机模式"
+    },
+    {
+      "name": "m3_110",
+      "value": "显示模式切换失败"
+    },
+    {
+      "name": "m3_111",
+      "value": "文字大小"
+    },
+    {
+      "name": "m3_112",
+      "value": "切换显示模式"
+    },
+    {
+      "name": "m3_113",
+      "value": "重命名"
+    },
+    {
+      "name": "m3_114",
+      "value": "清空终端"
+    },
+    {
+      "name": "m3_115",
+      "value": "关闭标签页"
+    },
+    {
+      "name": "m3_116",
+      "value": "关闭其他标签页"
+    },
+    {
+      "name": "m3_117",
+      "value": "关闭左侧标签页"
+    },
+    {
+      "name": "m3_118",
+      "value": "关闭右侧标签页"
+    },
+    {
+      "name": "m3_119",
+      "value": "关闭"
+    },
+    {
+      "name": "m3_120",
+      "value": "暂无运行中的终端"
+    },
+    {
+      "name": "m3_121",
+      "value": "新建终端标签页以在此工作区输入命令"
+    },
+    {
+      "name": "m3_122",
+      "value": "新建终端"
+    },
+    {
+      "name": "m3_123",
+      "value": "关闭正在工作的标签页会停止对应 agent。"
+    },
+    {
+      "name": "m3_124",
+      "value": "重命名标签页"
+    },
+    {
+      "name": "m3_125",
+      "value": "电脑未连接，草稿已保留"
+    },
+    {
+      "name": "m3_126",
+      "value": "发送失败，草稿已保留"
+    },
+    {
+      "name": "m3_127",
+      "value": "终端文字"
+    },
+    {
+      "name": "m3_128",
+      "value": "完成"
+    },
+    {
+      "name": "m3_129",
+      "value": "大小"
+    },
+    {
+      "name": "m3_130",
+      "value": "字体"
+    },
+    {
+      "name": "m3_131",
+      "value": "系统等宽字体"
+    },
+    {
+      "name": "m3_132",
+      "value": "更多终端设置"
+    },
+    {
+      "name": "m3_133",
+      "value": "终端设置将在 M3 提供"
+    },
+    {
+      "name": "m3_134",
+      "value": "终端实时输入"
+    },
+    {
+      "name": "m3_135",
+      "value": "输入的文本会直接发送到当前终端"
+    },
+    {
+      "name": "m3_136",
+      "value": "在终端中输入"
+    },
+    {
+      "name": "m3_137",
+      "value": "等待输入"
+    },
+    {
+      "name": "m3_138",
+      "value": "需要处理"
+    },
+    {
+      "name": "m3_139",
+      "value": "监控中"
+    },
+    {
+      "name": "m3_140",
+      "value": "正在工作"
+    },
+    {
+      "name": "m3_141",
+      "value": "已完成"
+    },
+    {
+      "name": "m3_142",
+      "value": "空闲"
+    },
+    {
+      "name": "m3_143",
+      "value": "刚刚"
+    },
+    {
+      "name": "m3d_copied_to",
+      "value": "已复制到 %s"
+    },
+    {
+      "name": "m3d_offline_endpoint",
+      "value": "未连接 · %s"
+    },
+    {
+      "name": "m3d_host_summary",
+      "value": "%d 个工作区 · %d 个活跃%s"
+    },
+    {
+      "name": "m3d_direct_lan",
+      "value": "直连 · LAN · %s"
+    },
+    {
+      "name": "m3d_remove_confirm",
+      "value": "将移除“%s”并删除配对凭据，之后需要重新配对才能连接。"
+    },
+    {
+      "name": "m3d_connect_to",
+      "value": "连接到 %s"
+    },
+    {
+      "name": "m3d_update_first",
+      "value": "请先更新 %s"
+    },
+    {
+      "name": "m3d_terminal_stream_error",
+      "value": "终端流中断: %s"
+    },
+    {
+      "name": "m3d_close_tabs",
+      "value": "关闭 %d 个标签页？"
+    },
+    {
+      "name": "m3d_shortcut_failed",
+      "value": "%s 发送失败"
+    },
+    {
+      "name": "m3d_text_size_columns",
+      "value": "%d 磅 · %d 列"
+    },
+    {
+      "name": "m3d_text_size",
+      "value": "%d 磅"
+    },
+    {
+      "name": "m3d_minutes",
+      "value": "%d 分钟"
+    },
+    {
+      "name": "m3d_hours",
+      "value": "%d 小时"
+    },
+    {
+      "name": "m3d_days",
+      "value": "%d 天"
+    },
+    {
+      "name": "settings_title",
+      "value": "设置"
+    },
+    {
+      "name": "settings_appearance",
+      "value": "外观"
+    },
+    {
+      "name": "settings_notifications",
+      "value": "通知"
+    },
+    {
+      "name": "settings_voice",
+      "value": "语音"
+    },
+    {
+      "name": "settings_terminal",
+      "value": "终端"
+    },
+    {
+      "name": "settings_chat",
+      "value": "聊天"
+    },
+    {
+      "name": "settings_browser",
+      "value": "浏览器"
+    },
+    {
+      "name": "settings_troubleshoot",
+      "value": "故障排查"
+    },
+    {
+      "name": "settings_about",
+      "value": "关于"
+    },
+    {
+      "name": "settings_privacy",
+      "value": "隐私政策"
+    },
+    {
+      "name": "settings_support",
+      "value": "支持"
+    },
+    {
+      "name": "settings_coming_soon",
+      "value": "后续版本支持"
+    },
+    {
+      "name": "settings_link_failed",
+      "value": "无法打开链接，请重试"
+    },
+    {
+      "name": "settings_theme",
+      "value": "主题"
+    },
+    {
+      "name": "settings_theme_system",
+      "value": "系统"
+    },
+    {
+      "name": "settings_theme_light",
+      "value": "浅色"
+    },
+    {
+      "name": "settings_theme_dark",
+      "value": "深色"
+    },
+    {
+      "name": "settings_theme_hint",
+      "value": "选择“系统”时，将跟随此设备的浅色或深色设置"
+    },
+    {
+      "name": "settings_language",
+      "value": "语言"
+    },
+    {
+      "name": "settings_language_system_current",
+      "value": "系统（%s）"
+    },
+    {
+      "name": "settings_language_hint",
+      "value": "权限提示使用设备的语言"
+    },
+    {
+      "name": "settings_usage",
+      "value": "用量百分比"
+    },
+    {
+      "name": "settings_usage_used",
+      "value": "已用"
+    },
+    {
+      "name": "settings_usage_remaining",
+      "value": "剩余"
+    },
+    {
+      "name": "terminal_font_system",
+      "value": "系统等宽字体"
+    },
+    {
+      "name": "terminal_load_failed",
+      "value": "加载终端设置失败"
+    },
+    {
+      "name": "terminal_save_failed",
+      "value": "保存失败，请重试"
+    },
+    {
+      "name": "terminal_columns",
+      "value": "列"
+    },
+    {
+      "name": "terminal_preview",
+      "value": "终端预览"
+    },
+    {
+      "name": "terminal_font",
+      "value": "字体"
+    },
+    {
+      "name": "terminal_size",
+      "value": "大小"
+    },
+    {
+      "name": "terminal_pt",
+      "value": "磅"
+    },
+    {
+      "name": "terminal_line_spacing",
+      "value": "行距"
+    },
+    {
+      "name": "terminal_tight",
+      "value": "紧凑"
+    },
+    {
+      "name": "terminal_normal",
+      "value": "标准"
+    },
+    {
+      "name": "terminal_roomy",
+      "value": "宽松"
+    },
+    {
+      "name": "terminal_weight",
+      "value": "字重"
+    },
+    {
+      "name": "terminal_weight_light",
+      "value": "细"
+    },
+    {
+      "name": "terminal_weight_regular",
+      "value": "常规"
+    },
+    {
+      "name": "terminal_weight_medium",
+      "value": "中"
+    },
+    {
+      "name": "terminal_keys",
+      "value": "按键行"
+    },
+    {
+      "name": "terminal_restore_heading",
+      "value": "离开应用时"
+    },
+    {
+      "name": "terminal_no_hosts",
+      "value": "配对电脑后可设置"
+    },
+    {
+      "name": "terminal_restore_hint",
+      "value": "使用手机尺寸可避免 CLI 工具重绘"
+    },
+    {
+      "name": "terminal_offline",
+      "value": "离线"
+    },
+    {
+      "name": "auto_restore_phone",
+      "value": "手机尺寸"
+    },
+    {
+      "name": "auto_restore_1m",
+      "value": "1 分钟后"
+    },
+    {
+      "name": "auto_restore_5m",
+      "value": "5 分钟后"
+    },
+    {
+      "name": "auto_restore_30m",
+      "value": "30 分钟后"
+    },
+    {
+      "name": "terminal_key_name_required",
+      "value": "请输入按键名称"
+    },
+    {
+      "name": "terminal_add_key",
+      "value": "添加按键"
+    },
+    {
+      "name": "terminal_key_label",
+      "value": "名称"
+    },
+    {
+      "name": "terminal_key_bytes",
+      "value": "字节（如 \\u0003）"
+    },
+    {
+      "name": "terminal_key_enter",
+      "value": "追加 Enter"
+    },
+    {
+      "name": "terminal_cancel",
+      "value": "取消"
+    },
+    {
+      "name": "terminal_save",
+      "value": "保存"
+    },
+    {
+      "name": "terminal_remove",
+      "value": "移除"
+    },
+    {
+      "name": "troubleshoot_run",
+      "value": "运行检查"
+    },
+    {
+      "name": "troubleshoot_paired",
+      "value": "已配对主机"
+    },
+    {
+      "name": "troubleshoot_paired_count",
+      "value": "已配对 %d 台"
+    },
+    {
+      "name": "troubleshoot_no_hosts",
+      "value": "未配对，请扫码配对"
+    },
+    {
+      "name": "troubleshoot_network",
+      "value": "互联网"
+    },
+    {
+      "name": "troubleshoot_connected",
+      "value": "已连接"
+    },
+    {
+      "name": "troubleshoot_no_connection",
+      "value": "无连接"
+    },
+    {
+      "name": "troubleshoot_host_reachable",
+      "value": "可达"
+    },
+    {
+      "name": "troubleshoot_host_unreachable",
+      "value": "不可达"
+    },
+    {
+      "name": "troubleshoot_connection_log",
+      "value": "连接日志"
+    },
+    {
+      "name": "troubleshoot_common",
+      "value": "常见问题"
+    },
+    {
+      "name": "troubleshoot_close",
+      "value": "关闭"
+    },
+    {
+      "name": "troubleshoot_issue_wifi",
+      "value": "不在同一 Wi-Fi"
+    },
+    {
+      "name": "troubleshoot_issue_firewall",
+      "value": "端口被拦截"
+    },
+    {
+      "name": "troubleshoot_issue_desktop",
+      "value": "电脑上没有运行 Orca"
+    },
+    {
+      "name": "troubleshoot_issue_timeout",
+      "value": "连接超时"
+    },
+    {
+      "name": "troubleshoot_issue_tailscale",
+      "value": "Tailscale 无法到达"
+    },
+    {
+      "name": "troubleshoot_issue_vpn",
+      "value": "开启了其他 VPN"
+    },
+    {
+      "name": "troubleshoot_issue_notifications",
+      "value": "通知不送达"
+    },
+    {
+      "name": "troubleshoot_wifi_step1",
+      "value": "两台设备需在同一局域网（Tailscale 除外）"
+    },
+    {
+      "name": "troubleshoot_wifi_step2",
+      "value": "尝试在两台设备上重新连接 Wi-Fi"
+    },
+    {
+      "name": "troubleshoot_firewall_step1",
+      "value": "确认桌面防火墙允许 Orca"
+    },
+    {
+      "name": "troubleshoot_firewall_step2",
+      "value": "默认端口 6768；按需放行"
+    },
+    {
+      "name": "troubleshoot_desktop_step1",
+      "value": "在电脑上打开 Orca"
+    },
+    {
+      "name": "troubleshoot_desktop_step2",
+      "value": "尝试重启 Orca"
+    },
+    {
+      "name": "troubleshoot_timeout_step1",
+      "value": "检查手机 Wi-Fi 信号"
+    },
+    {
+      "name": "troubleshoot_timeout_step2",
+      "value": "返回主机列表重试"
+    },
+    {
+      "name": "troubleshoot_tailscale_step1",
+      "value": "保持 Tailscale 开启"
+    },
+    {
+      "name": "troubleshoot_tailscale_step2",
+      "value": "在 Tailscale 中关闭再开启隧道"
+    },
+    {
+      "name": "troubleshoot_vpn_step1",
+      "value": "关闭其他 VPN 或允许局域网访问"
+    },
+    {
+      "name": "troubleshoot_notifications_step1",
+      "value": "检查系统通知权限与勿扰模式"
+    },
+    {
+      "name": "connection_no_hosts",
+      "value": "无配对主机"
+    },
+    {
+      "name": "connection_status_unknown",
+      "value": "状态未知"
+    },
+    {
+      "name": "connection_app",
+      "value": "应用"
+    },
+    {
+      "name": "connection_empty",
+      "value": "暂无连接事件"
+    },
+    {
+      "name": "connection_copy_report",
+      "value": "复制报告"
+    },
+    {
+      "name": "connection_copied",
+      "value": "已复制"
+    },
+    {
+      "name": "connection_copy_failed",
+      "value": "复制失败"
+    },
+    {
+      "name": "connection_redacted",
+      "value": "已脱敏：绝不包含终端内容或凭据"
+    },
+    {
+      "name": "about_tagline",
+      "value": "为高效构建者打造的开源代理 IDE"
     }
   ]
 }

@@ -1,5 +1,41 @@
 import localUnitTest from './LocalUnit.test';
+import cryptoVectorsTest from './CryptoVectors.test';
+import cryptoV2Test from './CryptoV2.test';
+import storeHostsTest from './StoreHosts.test';
+import transportHandshakeTest from './TransportHandshake.test';
+import transportRpcTest from './TransportRpc.test';
+import pairingTest from './Pairing.test';
+import hostsTest from './Hosts.test';
+import worktreesTest from './Worktrees.test';
+import rpcSubscriptionTest from './RpcSubscription.test';
+import relayContractTest from './RelayContract.test';
+import relayStoreTest from './RelayStore.test';
+import relayV2ContextTest from './RelayV2Context.test';
+import relayRedactionTest from './RelayRedaction.test';
+import relayLinkTest from './RelayLink.test';
+import relayDirectorTest from './RelayDirector.test';
+import relayPairingTest from './RelayPairing.test';
+import relayResumeTest from './RelayResume.test';
+import relayRecoveryTest from './RelayRecovery.test';
 
 export default function testsuite() {
   localUnitTest();
+  cryptoVectorsTest();
+  cryptoV2Test();
+  storeHostsTest();
+  transportHandshakeTest();
+  transportRpcTest();
+  pairingTest();
+  hostsTest();
+  worktreesTest();
+  rpcSubscriptionTest();
+  relayContractTest();
+  relayStoreTest();
+  relayV2ContextTest();
+  relayRedactionTest();
+  relayLinkTest();
+  relayDirectorTest();
+  relayPairingTest();
+  relayResumeTest();
+  relayRecoveryTest();
 }

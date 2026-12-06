@@ -52,17 +52,43 @@ Android 版代码在 ../../mobile/，只读参考，不改 orca 主仓。
 
 ## 6. 运行与验证入口
 
+> 以下命令均在 2026-12-02 由 M0-03 实际运行（Windows 11、DevEco Studio api26.1、HarmonyOS SDK API 26.0.0.105、Mate 90 Pro 模拟器）。只列实际运行成功的命令；未跑通的标“未验证”并注明原因。
+
+先设置 SDK 环境变量（每个新终端一次）：
+
+```powershell
+$env:DEVECO_SDK_HOME = 'D:\Program Files\Huawei\api26.1\DevEco Studio\sdk'
+$HVIGORW = 'D:\Program Files\Huawei\api26.1\DevEco Studio\tools\hvigor\bin\hvigorw.bat'
+$HDC = 'D:\Program Files\Huawei\api26.1\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe'
+```
+
+工具版本（实测）：hvigor 6.26.8；ohpm 3.4.0（`tools/ohpm/bin/ohpm.bat`）；hdc 3.2.0f（api26.1 SDK 内）；Node v25.4.0（仓库要求 24+，25 可用，见风险表）。
+
 | 命令标识 | 操作 | 实际命令或脚本入口 | 前置条件与验证状态 |
 | --- | --- | --- | --- |
-| HM-INSTALL | 安装 ohpm 依赖 | DevEco Studio 同步，或 `ohpm install`（待核实） | 需 DevEco Studio / 命令行工具；未验证 |
-| HM-BUILD | 构建 HAP | DevEco Studio 构建，或 `hvigorw assembleHap`（待核实，工程内无 `hvigorw` 脚本） | 未验证 |
-| HM-RUN | 在模拟器或真机运行 | DevEco Studio 运行 | 需签名配置（当前 `signingConfigs` 为空）；未验证 |
-| HM-LINT | 代码检查 | DevEco Code Linter，配置见 `code-linter.json5` | 未验证 |
-| HM-TEST | 单元 / 设备测试 | `entry/src/test`、`entry/src/ohosTest`（hypium 1.0.25） | 未验证 |
-| ORCA-MOCK | 不依赖桌面的模拟服务端 | 在 `../../mobile/` 下 `pnpm mock-server`，端口 6768，令牌 `mock-device-token` | 需 Node 24+ 与 pnpm；鸿蒙模拟器访问宿主机的地址未验证 |
+| HM-INSTALL | 安装 ohpm 依赖 | DevEco Studio 同步生成 `oh_modules/`；未单独运行 `ohpm install` | 当前依赖已就位；`ohpm install` 未验证 |
+| HM-BUILD | 构建 HAP | `& $HVIGORW assembleHap --mode module -p product=default --no-daemon` | **已验证（2026-12-05）**：exit 0，`BUILD SUCCESSFUL`，产物 `entry/build/default/outputs/default/entry-default-unsigned.hap`。警告基线：10 个唯一 syscap 提示 + `core/crypto` 的可抛异常提示 + `getContext`/`showToast` 弃用提示；无 ArkTS 错误；1 条 hvigor 警告“未配置 signingConfigs，跳过签名”（预期） |
+| HM-RUN | 在模拟器安装并启动 | `& $HDC install -r entry/build/default/outputs/default/entry-default-unsigned.hap`；`& $HDC shell "aa force-stop com.example.ocraharmony; aa start -a EntryAbility -b com.example.ocraharmony"` | **已验证（2026-12-05）**：Mate 90 Pro（HarmonyOS 7.0.0 / API 26）上 unsigned HAP 安装成功；首页 B1-06、配对弹层、引导与深链配对均运行。真机与其他镜像未验证 |
+| HM-DEEPLINK | 深链接唤起配对确认 | `& $HDC shell "aa start -a EntryAbility -b com.example.ocraharmony -U \"orca://pair?code=<配对码>\""` | **已验证（2026-12-05）**：冷启动与前台（`onNewWant`）均可进入 B1-05 确认页；不要在日志或文档中保存真实配对码 |
+| HM-LINT | 代码检查 | **仅 IDE**：DevEco Studio 内对工程运行 Code Linter（配置 `code-linter.json5`）。CLI 尝试：`node "D:/Program Files/Huawei/api26.1/DevEco Studio/plugins/codelinter/run/index.js" -c code-linter.json5 -e error,warn .` | **CLI 不可用（2026-12-02）**：codelinter 6.0.240 可启动，但对 `.`、`entry`、`entry/src/main/ets`、单文件、`-l ets/ts`、JSON 输出等组合均返回 `[]`/`No defects`（实际扫描 0 个文件）。IDE 入口未人工执行，**未验证** |
+| HM-TEST | 本地单测 | `& $HVIGORW test --mode module -p module=entry@default -p product=default --no-daemon`，然后 `node tools/assert-test-result.mjs` | **已验证（2026-12-06）**：`Tests run: 141, Failure: 0, Error: 0, Pass: 141`，checker exit 0（M4-02A 33 例；M4-02B 新增链路/配对/恢复 30 例）。注意：**hvigor 在断言失败时仍 exit 0**，门禁必须用 `tools/assert-test-result.mjs` 解析结果（故意失败时该脚本 exit 1） |
+| HM-TEST（设备） | 设备测试 | `& $HVIGORW onDeviceTest --mode module -p product=default --no-daemon` | **阻塞于签名（2026-12-02）**：报错 `entry-default-signed.hap does not exist. Check whether the hap/hsp package is signed.`。需先决定签名方式（见 PLAN-M0 待办），未验证 |
+| HM-TOKENS | 设计令牌比对 | `node tools/compare-design-tokens.mjs` | **已验证（2026-12-02）**：68 个颜色令牌 ×2 主题 + 34 个尺寸令牌与 DESIGN.md 第 3 节逐项一致；故意改错一个值后 exit 1，撤回后恢复 0 |
+| HM-TERMINAL-ASSET | 重新生成终端 rawfile 页面 | 在 `../../mobile/` 下：`npx tsx ../harmony/ocraHarmony/tools/build-terminal-rawfile.ts` | **已验证（2026-12-05）**：从 mobile 的 xterm 源生成 `entry/src/main/resources/rawfile/terminal/index.html`（约 2.4 MB）；不新增 ohpm 依赖，运行时不在线加载 |
+| ORCA-MOCK | 不依赖桌面的模拟服务端 | 在 `../../mobile/` 下：`$env:PORT = 6769; pnpm mock-server`（pnpm 未全局安装时用 `npx --yes pnpm@12.18.0 mock-server`） | **已验证（2026-12-02）**：端口 6769 监听；模拟器访问地址 **`ws://10.0.2.2:6769`**。本机 6768 被真实 Orca 桌面占用，**不要**用 6768。令牌为 Mock 固定测试值 `mock-device-token`（非真实设备令牌）。**固定主机公钥**：Mock 启动所用 key file 必须与 `core/transport/testing/MockServerFixture.ets` 的公钥一致；若重新生成 key file，需同步 fixture，否则传输自检与配对会因公钥不匹配失败。私钥不得入库 |
 | ORCA-DESKTOP | 真实桌面联调 | 在 `../../` 下 `pnpm install`、`pnpm dev` | 见 `../../mobile/README.md`；未在本项目验证 |
 
-工程建立后给技术设计中的每个质量门禁分配命令标识，在此表维护真实命令；技术设计只引用标识。
+> M0 自检入口：首页「加密向量自检」「存储自检」「传输自检」分别对应 `CryptoProbe` / `StorageProbe` / `TransportProbe`（工程脚手架，非设计稿页面）。传输自检需 Mock Server 运行；存储自检的重启验证需 force-stop 后重跑。
+
+### 6.1 设计令牌资源约定（M0-03 提出，待用户确认）
+
+令牌唯一来源是 [DESIGN.md](DESIGN.md) 第 3 节；资源文件由 `tools/compare-design-tokens.mjs` 逐项校验（多、缺、值不符均失败）。命名与换算规则：
+
+- **颜色**（第 3.2–3.5 节）：令牌名原样写入 `resources/base/element/color.json` 与 `resources/dark/element/color.json`；`rgba(r,g,b,a)` 换算为 `#AARRGGBB`（alpha 四舍五入到两位十六进制，如 `rgba(0,0,0,0.40)` → `#66000000`）。
+- **长度**（第 3.6、3.7、3.9 节的 vp 值）：令牌名原样写入 `float.json`，值带 `vp`。
+- **字号**（第 3.8 节复合“字号 / 字重”，如 `text_body` = 14 / 400）：拆为 **`<token>_size`**（`14fp`）与 **`<token>_weight`**（无单位整数 `400`，供 `fontWeight` 使用）；两者均为 float 资源。
+- **非长度类**（`pressed_opacity`、`disabled_opacity`、`ease_out`、`duration_*`，以及含 `ms` 的值）不落资源，脚本跳过并列出。
+- 资源中不允许出现 DESIGN.md 未定义的令牌；模板遗留的 `start_window_background` 已删除，`startWindowBackground` 改为引用 `start_window_bg`。
 
 不要把其他项目命令未经验证就填成可用操作。不在此文件写真实密钥、配对码或设备令牌。
 

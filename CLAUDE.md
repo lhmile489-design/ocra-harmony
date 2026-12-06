@@ -2,7 +2,7 @@
 
 > 适用范围：`harmony/ocraHarmony/` 及其子目录。本文件是本子项目唯一的约束、首次上手与文档索引入口。
 > 来源：`E:\Agent-skills\dev-constraints\fullstack-docs-scaffold`（CLAUDE 模板 v2.1、WORKFLOW v2.2），2026-12-01 按本项目适配。
-> 当前阶段：迁移路线（C 混合）与首期范围已定（docs/decisions.md D-001、D-002）；DESIGN.md v0.1 已可交设计 agent 出稿；RV-01 风险验证已验收；路线图与 M0 计划 v0.1 已同意推进，M0-01 已放行、由外部 agent 执行（docs/PLAN-ROADMAP.md）。PRODUCT / PRD 其余部分仍为草案。M0-01 之外未获准实施。
+> 当前阶段：迁移路线（C 混合）与首期范围已定（docs/decisions.md D-001、D-002）；DESIGN.md v0.1 已可交设计 agent 出稿；RV-01 风险验证已验收；M0 已全部验收（2026-12-04）；M1 计划已建立（docs/plans/PLAN-M1.md），M1 已全部验收（2026-12-05，M1-01 至 M1-06）；M2-01 至 M2-05 已全部验收（2026-12-05），M2 完成；M3 计划与路线调整已确认，M3-01 至 M3-07 已全部验收（2026-12-06），M3 完成；M4 计划已确认；M4-01（Relay 契约细化）、D-006（Relay 凭据分键存储）与 M4-02A（Relay 协议/存储内核）已验收（2026-12-06）；M4-02B（Relay 链路/配对/恢复）已实现，待真实 Relay/设备验证与用户确认；M4-03 未放行（docs/plans/PLAN-M4.md）。PRODUCT / PRD 其余部分仍为草案（M1–M3 范围已细化）。
 
 ## 0. 强制执行原则
 
@@ -40,7 +40,7 @@
 | 规模 | `mobile/app` + `mobile/src` 非测试 TS/TSX 约 3242 个文件、约 38.2 万行；`app/` 55 个路由文件（含 15 个 `.web.tsx`） | 2026-12-01 本地统计 |
 | 服务端 | 不新建后端。手机连接已有 Orca 桌面 / Remote Orca Server 的运行时 RPC（直连默认端口 6768）或 Orca Relay；推送经 Orca 云网关 | `mobile/README.md`、`docs/site/content/docs/mobile.mdx` |
 | 当前鸿蒙工程 | DevEco 空模板：`com.example.ocraharmony`、targetSdk/compatibleSdk `26.0.0`、仅 `entry` 模块、`phone`、`Index.ets` 为 Hello World、无签名配置 | `AppScope/app.json5`、`build-profile.json5`、`entry/src/main/module.json5` |
-| 版本控制 | `E:\WebApp\orca-main` 与本目录均不是 Git 仓库 | `git status` 报 not a git repository |
+| 版本控制 | 本目录 2026-12-02 已 `git init`（分支 `main`），远端 `origin` 为 `https://github.com/lhmile489-design/ocra-harmony.git`，基线提交 `cecdf92` 已推送；`E:\WebApp\orca-main` 不是 Git 仓库；`harmony/spikes/` 在仓库之外 | 用户 2026-12-02 指示“推送到这个仓库” |
 
 详细背景见 [PRODUCT.md](PRODUCT.md) 与 [docs/技术设计.md](docs/技术设计.md)。
 
@@ -117,11 +117,11 @@
 
 | 技能名称 | 适用任务 | 项目内位置 | 来源或版本 | 准备状态 |
 | --- | --- | --- | --- | --- |
-| arkts-grammar-standards、arkts-compilation-pitfalls、arkts-error-fixes、arkts-runtime-fix | ArkTS 编写、编译错误、运行时崩溃 | `.claude/skills/` | 来源待核实 | 文件在场，未审核 |
-| harmonyos-development、harmonyos-arkts-engineering、deveco-create-project | 工程结构、构建、DevEco 工程 | `.claude/skills/` | 来源待核实 | 文件在场，未审核 |
+| arkts-grammar-standards、arkts-compilation-pitfalls、arkts-error-fixes、arkts-runtime-fix | ArkTS 编写、编译错误、运行时崩溃 | `.claude/skills/` | 来源待核实 | M0 将使用，未审核 |
+| harmonyos-development、harmonyos-arkts-engineering、deveco-create-project | 工程结构、构建、DevEco 工程 | `.claude/skills/` | 来源待核实 | M0 将使用，未审核 |
 | arkui-knowledge、harmonyos-arkui-app-architecture、harmonyos-page-architecture、harmonyos-animation-gesture、harmonyos-immersive-light、harmonyos-sharekit-and-ui-polish | 页面架构、组件、动效、沉浸光感 | `.claude/skills/` | 来源待核实 | 文件在场，未审核 |
 | harmonyos-arkweb-h5 | ArkWeb 承载 Web 页面、JS 桥（若选含 WebView 的路线） | `.claude/skills/` | 来源待核实 | 文件在场，未审核 |
-| harmonyos-security-crypto | 端到端加密、凭据保管 | `.claude/skills/` | 来源待核实 | 文件在场，未审核 |
+| harmonyos-security-crypto | 端到端加密、凭据保管 | `.claude/skills/` | 来源待核实 | M0 将使用，未审核 |
 | harmonyos-location-and-push | Push Kit 推送 | `.claude/skills/` | 来源待核实 | 文件在场，未审核 |
 | harmonyos-media-image、harmonyos-markdown-contextmenu、harmonyos-gestures-share、harmonyos-video-playback | 图片附件、Markdown、分享、媒体 | `.claude/skills/` | 来源待核实 | 文件在场，未审核 |
 | harmonyos-cross-device、harmonyos-device-sensor、harmonyos-form-and-shortcut、harmonyos-huawei-capabilities、harmonyos-knock-share、harmonyos-smart-reach | 多设备、传感器、卡片、华为特有能力 | `.claude/skills/` | 来源待核实 | 文件在场，可能超出首期范围 |

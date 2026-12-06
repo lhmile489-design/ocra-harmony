@@ -1,0 +1,1276 @@
+{
+  "string": [
+    {
+      "name": "devtools_title",
+      "value": "M0 engineering self-check (temporary; M3 Settings will replace this page)"
+    },
+    {
+      "name": "devtools_crypto",
+      "value": "Crypto self-check"
+    },
+    {
+      "name": "devtools_storage",
+      "value": "Storage self-check"
+    },
+    {
+      "name": "devtools_transport",
+      "value": "Transport self-check"
+    },
+    {
+      "name": "devtools_probe",
+      "value": "Connection probe"
+    },
+    {
+      "name": "devtools_terminal",
+      "value": "Terminal engine self-check"
+    },
+    {
+      "name": "devtools_page_title",
+      "value": "Developer self-check (M0 scaffold)"
+    },
+    {
+      "name": "devtools_language",
+      "value": "Language"
+    },
+    {
+      "name": "devtools_language_system",
+      "value": "System"
+    },
+    {
+      "name": "devtools_language_zh",
+      "value": "简体中文"
+    },
+    {
+      "name": "devtools_language_en",
+      "value": "English"
+    },
+    {
+      "name": "hosts_state_connected",
+      "value": "Connected"
+    },
+    {
+      "name": "hosts_state_connecting",
+      "value": "Connecting…"
+    },
+    {
+      "name": "hosts_state_auth_failed",
+      "value": "Pairing expired"
+    },
+    {
+      "name": "hosts_state_update",
+      "value": "Update Orca required"
+    },
+    {
+      "name": "hosts_state_offline",
+      "value": "Not connected"
+    },
+    {
+      "name": "hosts_host_options_later",
+      "value": "Host options will be available later"
+    },
+    {
+      "name": "hosts_pair_invalid",
+      "value": "Pairing expired. Pair again."
+    },
+    {
+      "name": "hosts_back_list",
+      "value": "Back to hosts"
+    },
+    {
+      "name": "hosts_reconnecting",
+      "value": "Connection lost. Reconnecting…"
+    },
+    {
+      "name": "hosts_retry",
+      "value": "Retry"
+    },
+    {
+      "name": "hosts_needs_you",
+      "value": "Needs you"
+    },
+    {
+      "name": "hosts_no_matching",
+      "value": "No matching workspaces"
+    },
+    {
+      "name": "hosts_no_workspaces",
+      "value": "No workspaces"
+    },
+    {
+      "name": "hosts_change_keyword",
+      "value": "Try another keyword or clear search"
+    },
+    {
+      "name": "hosts_open_workspace_hint",
+      "value": "Workspaces opened on your computer will appear here"
+    },
+    {
+      "name": "hosts_filter_later",
+      "value": "Filtering will be available later"
+    },
+    {
+      "name": "hosts_search",
+      "value": "Search"
+    },
+    {
+      "name": "hosts_new_workspace_later",
+      "value": "Creating workspaces will be available in M2"
+    },
+    {
+      "name": "hosts_pinned",
+      "value": "Pinned"
+    },
+    {
+      "name": "hosts_in_progress",
+      "value": "In progress"
+    },
+    {
+      "name": "hosts_in_review",
+      "value": "In review"
+    },
+    {
+      "name": "agents_all_computers",
+      "value": "All computers"
+    },
+    {
+      "name": "agents_needs_you",
+      "value": "Needs you"
+    },
+    {
+      "name": "agents_clear",
+      "value": "Clear"
+    },
+    {
+      "name": "agents_clear_later",
+      "value": "Clearing completed agents will be available later"
+    },
+    {
+      "name": "agents_no_matching",
+      "value": "No matching agents"
+    },
+    {
+      "name": "agents_no_running",
+      "value": "No running agents"
+    },
+    {
+      "name": "agents_change_keyword",
+      "value": "Try another keyword or clear search"
+    },
+    {
+      "name": "agents_launch_hint",
+      "value": "Agents started in any workspace will appear here"
+    },
+    {
+      "name": "agents_search",
+      "value": "Search agents"
+    },
+    {
+      "name": "agents_new_workspace_later",
+      "value": "Creating workspaces will be available in M2"
+    },
+    {
+      "name": "agents_computer_offline",
+      "value": "Computer not connected"
+    },
+    {
+      "name": "agents_status_hint",
+      "value": "Agent status will appear here once a computer is connected"
+    },
+    {
+      "name": "agents_working",
+      "value": "Working"
+    },
+    {
+      "name": "agents_done",
+      "value": "Done"
+    },
+    {
+      "name": "pair_enter_code",
+      "value": "Enter a pairing code"
+    },
+    {
+      "name": "pair_other_orca",
+      "value": "This link is for another Orca. Use a pairing code in Orca Mobile."
+    },
+    {
+      "name": "pair_code_too_long",
+      "value": "The pairing code is too long. Copy it again."
+    },
+    {
+      "name": "pair_version_unsupported",
+      "value": "This pairing code version is not supported. Update the app or Orca on your computer."
+    },
+    {
+      "name": "pair_format_invalid",
+      "value": "Invalid pairing code. Copy it again from your computer."
+    },
+    {
+      "name": "pair_timeout_25s",
+      "value": "Your computer did not respond within 25 seconds"
+    },
+    {
+      "name": "pair_code_invalid",
+      "value": "The pairing code is invalid, expired, or already used"
+    },
+    {
+      "name": "pair_connect_timeout",
+      "value": "Connection timed out. Make sure the computer is online on the same network, then retry."
+    },
+    {
+      "name": "pair_save_failed",
+      "value": "Could not save pairing information. Try again."
+    },
+    {
+      "name": "pair_cannot_connect",
+      "value": "Could not connect to the computer. Make sure it is online on the same network."
+    },
+    {
+      "name": "terminal_copied",
+      "value": "Copied"
+    },
+    {
+      "name": "terminal_copy_failed",
+      "value": "Copy failed"
+    },
+    {
+      "name": "module_desc",
+      "value": "Orca for HarmonyOS"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Orca for HarmonyOS"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Orca"
+    },
+    {
+      "name": "camera_permission_reason",
+      "value": "Used to scan the pairing QR code on your computer"
+    },
+    {
+      "name": "m3_000",
+      "value": "Feed"
+    },
+    {
+      "name": "m3_001",
+      "value": "Agents"
+    },
+    {
+      "name": "m3_002",
+      "value": "Usage"
+    },
+    {
+      "name": "m3_003",
+      "value": "Automations"
+    },
+    {
+      "name": "m3_004",
+      "value": "New features will be available in M1-06"
+    },
+    {
+      "name": "m3_005",
+      "value": "Active"
+    },
+    {
+      "name": "m3_006",
+      "value": "See all agents"
+    },
+    {
+      "name": "m3_007",
+      "value": "Computer"
+    },
+    {
+      "name": "m3_008",
+      "value": "Needs you"
+    },
+    {
+      "name": "m3_009",
+      "value": "Host screen will be available in M1-05"
+    },
+    {
+      "name": "m3_010",
+      "value": "Connecting…"
+    },
+    {
+      "name": "m3_011",
+      "value": "Update Orca required · Tap to view"
+    },
+    {
+      "name": "m3_012",
+      "value": "Pairing expired. Pair again."
+    },
+    {
+      "name": "m3_013",
+      "value": "Unable to connect · Tap to retry"
+    },
+    {
+      "name": "m3_014",
+      "value": "This computer"
+    },
+    {
+      "name": "m3_015",
+      "value": "Host removed"
+    },
+    {
+      "name": "m3_016",
+      "value": "Removal failed. Try again."
+    },
+    {
+      "name": "m3_017",
+      "value": "Reconnect"
+    },
+    {
+      "name": "m3_018",
+      "value": "Disconnect"
+    },
+    {
+      "name": "m3_019",
+      "value": "Network diagnostics"
+    },
+    {
+      "name": "m3_020",
+      "value": "Network diagnostics will be available in M2"
+    },
+    {
+      "name": "m3_021",
+      "value": "Edit computer"
+    },
+    {
+      "name": "m3_022",
+      "value": "Remove"
+    },
+    {
+      "name": "m3_023",
+      "value": "Remove host?"
+    },
+    {
+      "name": "m3_024",
+      "value": "Cancel"
+    },
+    {
+      "name": "m3_025",
+      "value": "Pair a computer"
+    },
+    {
+      "name": "m3_026",
+      "value": "Tasks"
+    },
+    {
+      "name": "m3_027",
+      "value": "Reconnecting…"
+    },
+    {
+      "name": "m3_028",
+      "value": "Displayed data may be stale"
+    },
+    {
+      "name": "m3_029",
+      "value": "Try again"
+    },
+    {
+      "name": "m3_030",
+      "value": "Reconnect will be added in M1-05"
+    },
+    {
+      "name": "m3_031",
+      "value": "Connect your computer"
+    },
+    {
+      "name": "m3_032",
+      "value": "Open Orca on your computer, then Settings → Mobile."
+    },
+    {
+      "name": "m3_033",
+      "value": "Scan code"
+    },
+    {
+      "name": "m3_034",
+      "value": "Paste code"
+    },
+    {
+      "name": "m3_035",
+      "value": "M1-06 will connect here"
+    },
+    {
+      "name": "m3_036",
+      "value": "Save failed. Try again."
+    },
+    {
+      "name": "m3_037",
+      "value": "Name"
+    },
+    {
+      "name": "m3_038",
+      "value": "Address"
+    },
+    {
+      "name": "m3_039",
+      "value": "Orca version"
+    },
+    {
+      "name": "m3_040",
+      "value": "Up to date"
+    },
+    {
+      "name": "m3_041",
+      "value": "Host did not provide version info"
+    },
+    {
+      "name": "m3_042",
+      "value": "Not connected, version unknown"
+    },
+    {
+      "name": "m3_043",
+      "value": "Remove Host"
+    },
+    {
+      "name": "m3_044",
+      "value": "Host not found"
+    },
+    {
+      "name": "m3_045",
+      "value": "This computer may have been removed"
+    },
+    {
+      "name": "m3_046",
+      "value": "Back to hosts"
+    },
+    {
+      "name": "m3_047",
+      "value": "This will delete pairing credentials for this computer. Pair again to connect."
+    },
+    {
+      "name": "m3_048",
+      "value": "Enter computer address"
+    },
+    {
+      "name": "m3_049",
+      "value": "Invalid address"
+    },
+    {
+      "name": "m3_050",
+      "value": "Invalid IP address"
+    },
+    {
+      "name": "m3_051",
+      "value": "For IPv6 use [address]:port"
+    },
+    {
+      "name": "m3_052",
+      "value": "Invalid hostname"
+    },
+    {
+      "name": "m3_053",
+      "value": "Only ws:// or wss:// addresses are supported"
+    },
+    {
+      "name": "m3_054",
+      "value": "Address cannot include a path or query"
+    },
+    {
+      "name": "m3_055",
+      "value": "Address cannot include a username or password"
+    },
+    {
+      "name": "m3_056",
+      "value": "Invalid IPv6 address"
+    },
+    {
+      "name": "m3_057",
+      "value": "Port must be 1–65535"
+    },
+    {
+      "name": "m3_058",
+      "value": "Address cannot include path, query, or user info"
+    },
+    {
+      "name": "m3_059",
+      "value": "Update channel will be available in M6"
+    },
+    {
+      "name": "m3_060",
+      "value": "Update Orca Mobile"
+    },
+    {
+      "name": "m3_061",
+      "value": "This host requires a newer Orca Mobile. Update Orca Mobile from AppGallery, then reconnect this host."
+    },
+    {
+      "name": "m3_062",
+      "value": "Go to updates"
+    },
+    {
+      "name": "m3_063",
+      "value": "Already updated? Go back to Hosts and refresh the connection. If this message stays, remove this host and pair it again."
+    },
+    {
+      "name": "m3_064",
+      "value": "This phone needs a newer Orca on the computer. Open Orca on the computer and check for updates."
+    },
+    {
+      "name": "m3_065",
+      "value": "How should sessions open?"
+    },
+    {
+      "name": "m3_066",
+      "value": "You can change this any time in Settings → Chat UI."
+    },
+    {
+      "name": "m3_067",
+      "value": "now"
+    },
+    {
+      "name": "m3_068",
+      "value": "Codex finished"
+    },
+    {
+      "name": "m3_069",
+      "value": "Tests are passing."
+    },
+    {
+      "name": "m3_070",
+      "value": "Claude needs input"
+    },
+    {
+      "name": "m3_071",
+      "value": "Waiting on you."
+    },
+    {
+      "name": "m3_072",
+      "value": "Don’t miss when an agent needs you"
+    },
+    {
+      "name": "m3_073",
+      "value": "Orca’s push service tells this phone when an agent finishes or needs you while your computer is idle."
+    },
+    {
+      "name": "m3_074",
+      "value": "Use Chat UI"
+    },
+    {
+      "name": "m3_075",
+      "value": "Keep terminal"
+    },
+    {
+      "name": "m3_076",
+      "value": "Enable notifications"
+    },
+    {
+      "name": "m3_077",
+      "value": "Not now"
+    },
+    {
+      "name": "m3_078",
+      "value": "Save"
+    },
+    {
+      "name": "m3_079",
+      "value": "orca://pair?code=... or paste the code"
+    },
+    {
+      "name": "m3_080",
+      "value": "Copy the code shown under the QR on your computer."
+    },
+    {
+      "name": "m3_081",
+      "value": "Connecting..."
+    },
+    {
+      "name": "m3_082",
+      "value": "Couldn’t pair"
+    },
+    {
+      "name": "m3_083",
+      "value": "Missing pairing code"
+    },
+    {
+      "name": "m3_084",
+      "value": "Details"
+    },
+    {
+      "name": "m3_085",
+      "value": "Back to home"
+    },
+    {
+      "name": "m3_086",
+      "value": "Pair with this computer?"
+    },
+    {
+      "name": "m3_087",
+      "value": "Only pair with a computer you trust."
+    },
+    {
+      "name": "m3_088",
+      "value": "Pair"
+    },
+    {
+      "name": "m3_089",
+      "value": "Scanning is not supported on this device"
+    },
+    {
+      "name": "m3_090",
+      "value": "QR code is empty"
+    },
+    {
+      "name": "m3_091",
+      "value": "Unable to start camera scan"
+    },
+    {
+      "name": "m3_092",
+      "value": "Point at the code in Orca on your computer"
+    },
+    {
+      "name": "m3_093",
+      "value": "Camera is off"
+    },
+    {
+      "name": "m3_094",
+      "value": "Allow the camera to scan, or paste the code."
+    },
+    {
+      "name": "m3_095",
+      "value": "Allow camera"
+    },
+    {
+      "name": "m3_096",
+      "value": "Camera unavailable"
+    },
+    {
+      "name": "m3_097",
+      "value": "Camera failed to start. Try again."
+    },
+    {
+      "name": "m3_098",
+      "value": "Computer not connected"
+    },
+    {
+      "name": "m3_099",
+      "value": "Failed to load session"
+    },
+    {
+      "name": "m3_100",
+      "value": "Unable to read session tabs"
+    },
+    {
+      "name": "m3_101",
+      "value": "Session tab stream interrupted"
+    },
+    {
+      "name": "m3_102",
+      "value": "Failed to subscribe to session tabs"
+    },
+    {
+      "name": "m3_103",
+      "value": "Failed to subscribe to terminal"
+    },
+    {
+      "name": "m3_104",
+      "value": "Failed to create terminal"
+    },
+    {
+      "name": "m3_105",
+      "value": "Name cannot be empty"
+    },
+    {
+      "name": "m3_106",
+      "value": "Rename failed"
+    },
+    {
+      "name": "m3_107",
+      "value": "No tabs to close"
+    },
+    {
+      "name": "m3_108",
+      "value": "Switched to desktop mode"
+    },
+    {
+      "name": "m3_109",
+      "value": "Switched to phone mode"
+    },
+    {
+      "name": "m3_110",
+      "value": "Failed to switch display mode"
+    },
+    {
+      "name": "m3_111",
+      "value": "Text size"
+    },
+    {
+      "name": "m3_112",
+      "value": "Toggle display mode"
+    },
+    {
+      "name": "m3_113",
+      "value": "Rename"
+    },
+    {
+      "name": "m3_114",
+      "value": "Clear terminal"
+    },
+    {
+      "name": "m3_115",
+      "value": "Close tab"
+    },
+    {
+      "name": "m3_116",
+      "value": "Close other tabs"
+    },
+    {
+      "name": "m3_117",
+      "value": "Close tabs to the left"
+    },
+    {
+      "name": "m3_118",
+      "value": "Close tabs to the right"
+    },
+    {
+      "name": "m3_119",
+      "value": "Close"
+    },
+    {
+      "name": "m3_120",
+      "value": "No running terminal"
+    },
+    {
+      "name": "m3_121",
+      "value": "Create a terminal tab to enter commands in this workspace"
+    },
+    {
+      "name": "m3_122",
+      "value": "New terminal"
+    },
+    {
+      "name": "m3_123",
+      "value": "Closing a working tab stops its agent."
+    },
+    {
+      "name": "m3_124",
+      "value": "Rename tab"
+    },
+    {
+      "name": "m3_125",
+      "value": "Computer not connected. Draft kept."
+    },
+    {
+      "name": "m3_126",
+      "value": "Send failed. Draft kept."
+    },
+    {
+      "name": "m3_127",
+      "value": "Terminal text"
+    },
+    {
+      "name": "m3_128",
+      "value": "Done"
+    },
+    {
+      "name": "m3_129",
+      "value": "Size"
+    },
+    {
+      "name": "m3_130",
+      "value": "Font"
+    },
+    {
+      "name": "m3_131",
+      "value": "System mono"
+    },
+    {
+      "name": "m3_132",
+      "value": "More terminal settings"
+    },
+    {
+      "name": "m3_133",
+      "value": "Terminal settings will be available in M3"
+    },
+    {
+      "name": "m3_134",
+      "value": "Live terminal input"
+    },
+    {
+      "name": "m3_135",
+      "value": "Typed text is sent directly to the active terminal"
+    },
+    {
+      "name": "m3_136",
+      "value": "Type into terminal"
+    },
+    {
+      "name": "m3_137",
+      "value": "Waiting for input"
+    },
+    {
+      "name": "m3_138",
+      "value": "Needs attention"
+    },
+    {
+      "name": "m3_139",
+      "value": "Monitoring"
+    },
+    {
+      "name": "m3_140",
+      "value": "Working"
+    },
+    {
+      "name": "m3_141",
+      "value": "Done"
+    },
+    {
+      "name": "m3_142",
+      "value": "Idle"
+    },
+    {
+      "name": "m3_143",
+      "value": "just now"
+    },
+    {
+      "name": "m3d_copied_to",
+      "value": "Copied to %s"
+    },
+    {
+      "name": "m3d_offline_endpoint",
+      "value": "Not connected · %s"
+    },
+    {
+      "name": "m3d_host_summary",
+      "value": "%d worktrees · %d active%s"
+    },
+    {
+      "name": "m3d_direct_lan",
+      "value": "Direct · LAN · %s"
+    },
+    {
+      "name": "m3d_remove_confirm",
+      "value": "Remove “%s” and delete pairing credentials? Pair again to connect."
+    },
+    {
+      "name": "m3d_connect_to",
+      "value": "Connecting to %s"
+    },
+    {
+      "name": "m3d_update_first",
+      "value": "Update %s first"
+    },
+    {
+      "name": "m3d_terminal_stream_error",
+      "value": "Terminal stream interrupted: %s"
+    },
+    {
+      "name": "m3d_close_tabs",
+      "value": "Close %d tabs?"
+    },
+    {
+      "name": "m3d_shortcut_failed",
+      "value": "%s failed to send"
+    },
+    {
+      "name": "m3d_text_size_columns",
+      "value": "%d pt · %d columns"
+    },
+    {
+      "name": "m3d_text_size",
+      "value": "%d pt"
+    },
+    {
+      "name": "m3d_minutes",
+      "value": "%d min"
+    },
+    {
+      "name": "m3d_hours",
+      "value": "%d h"
+    },
+    {
+      "name": "m3d_days",
+      "value": "%d d"
+    },
+    {
+      "name": "settings_title",
+      "value": "Settings"
+    },
+    {
+      "name": "settings_appearance",
+      "value": "Appearance"
+    },
+    {
+      "name": "settings_notifications",
+      "value": "Notifications"
+    },
+    {
+      "name": "settings_voice",
+      "value": "Voice"
+    },
+    {
+      "name": "settings_terminal",
+      "value": "Terminal"
+    },
+    {
+      "name": "settings_chat",
+      "value": "Chat"
+    },
+    {
+      "name": "settings_browser",
+      "value": "Browser"
+    },
+    {
+      "name": "settings_troubleshoot",
+      "value": "Troubleshooting"
+    },
+    {
+      "name": "settings_about",
+      "value": "About"
+    },
+    {
+      "name": "settings_privacy",
+      "value": "Privacy policy"
+    },
+    {
+      "name": "settings_support",
+      "value": "Support"
+    },
+    {
+      "name": "settings_coming_soon",
+      "value": "Available in a later version"
+    },
+    {
+      "name": "settings_link_failed",
+      "value": "Could not open the link. Try again."
+    },
+    {
+      "name": "settings_theme",
+      "value": "Theme"
+    },
+    {
+      "name": "settings_theme_system",
+      "value": "System"
+    },
+    {
+      "name": "settings_theme_light",
+      "value": "Light"
+    },
+    {
+      "name": "settings_theme_dark",
+      "value": "Dark"
+    },
+    {
+      "name": "settings_theme_hint",
+      "value": "When set to System, follows this device’s light or dark setting."
+    },
+    {
+      "name": "settings_language",
+      "value": "Language"
+    },
+    {
+      "name": "settings_language_system_current",
+      "value": "System (%s)"
+    },
+    {
+      "name": "settings_language_hint",
+      "value": "Permission prompts use the device language."
+    },
+    {
+      "name": "settings_usage",
+      "value": "Usage percentages"
+    },
+    {
+      "name": "settings_usage_used",
+      "value": "Used"
+    },
+    {
+      "name": "settings_usage_remaining",
+      "value": "Remaining"
+    },
+    {
+      "name": "terminal_font_system",
+      "value": "System monospace"
+    },
+    {
+      "name": "terminal_load_failed",
+      "value": "Could not load terminal settings"
+    },
+    {
+      "name": "terminal_save_failed",
+      "value": "Save failed. Try again."
+    },
+    {
+      "name": "terminal_columns",
+      "value": "columns"
+    },
+    {
+      "name": "terminal_preview",
+      "value": "Terminal preview"
+    },
+    {
+      "name": "terminal_font",
+      "value": "Font"
+    },
+    {
+      "name": "terminal_size",
+      "value": "Size"
+    },
+    {
+      "name": "terminal_pt",
+      "value": "pt"
+    },
+    {
+      "name": "terminal_line_spacing",
+      "value": "Line spacing"
+    },
+    {
+      "name": "terminal_tight",
+      "value": "Tight"
+    },
+    {
+      "name": "terminal_normal",
+      "value": "Normal"
+    },
+    {
+      "name": "terminal_roomy",
+      "value": "Roomy"
+    },
+    {
+      "name": "terminal_weight",
+      "value": "Weight"
+    },
+    {
+      "name": "terminal_weight_light",
+      "value": "Light"
+    },
+    {
+      "name": "terminal_weight_regular",
+      "value": "Regular"
+    },
+    {
+      "name": "terminal_weight_medium",
+      "value": "Medium"
+    },
+    {
+      "name": "terminal_keys",
+      "value": "Key row"
+    },
+    {
+      "name": "terminal_restore_heading",
+      "value": "When leaving the app"
+    },
+    {
+      "name": "terminal_no_hosts",
+      "value": "Pair a computer to configure this"
+    },
+    {
+      "name": "terminal_restore_hint",
+      "value": "Phone size avoids CLI redraws"
+    },
+    {
+      "name": "terminal_offline",
+      "value": "Offline"
+    },
+    {
+      "name": "auto_restore_phone",
+      "value": "Phone size"
+    },
+    {
+      "name": "auto_restore_1m",
+      "value": "After 1 minute"
+    },
+    {
+      "name": "auto_restore_5m",
+      "value": "After 5 minutes"
+    },
+    {
+      "name": "auto_restore_30m",
+      "value": "After 30 minutes"
+    },
+    {
+      "name": "terminal_key_name_required",
+      "value": "Enter a key name"
+    },
+    {
+      "name": "terminal_add_key",
+      "value": "Add key"
+    },
+    {
+      "name": "terminal_key_label",
+      "value": "Name"
+    },
+    {
+      "name": "terminal_key_bytes",
+      "value": "Bytes (e.g. \\u0003)"
+    },
+    {
+      "name": "terminal_key_enter",
+      "value": "Append Enter"
+    },
+    {
+      "name": "terminal_cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "terminal_save",
+      "value": "Save"
+    },
+    {
+      "name": "terminal_remove",
+      "value": "Remove"
+    },
+    {
+      "name": "troubleshoot_run",
+      "value": "Run check"
+    },
+    {
+      "name": "troubleshoot_paired",
+      "value": "Paired hosts"
+    },
+    {
+      "name": "troubleshoot_paired_count",
+      "value": "%d paired"
+    },
+    {
+      "name": "troubleshoot_no_hosts",
+      "value": "None — scan a QR code to pair"
+    },
+    {
+      "name": "troubleshoot_network",
+      "value": "Internet"
+    },
+    {
+      "name": "troubleshoot_connected",
+      "value": "Connected"
+    },
+    {
+      "name": "troubleshoot_no_connection",
+      "value": "No connection"
+    },
+    {
+      "name": "troubleshoot_host_reachable",
+      "value": "Reachable"
+    },
+    {
+      "name": "troubleshoot_host_unreachable",
+      "value": "Unreachable"
+    },
+    {
+      "name": "troubleshoot_connection_log",
+      "value": "Connection log"
+    },
+    {
+      "name": "troubleshoot_common",
+      "value": "Common issues"
+    },
+    {
+      "name": "troubleshoot_close",
+      "value": "Close"
+    },
+    {
+      "name": "troubleshoot_issue_wifi",
+      "value": "Not on the same Wi-Fi"
+    },
+    {
+      "name": "troubleshoot_issue_firewall",
+      "value": "Port blocked"
+    },
+    {
+      "name": "troubleshoot_issue_desktop",
+      "value": "Orca is not running on the computer"
+    },
+    {
+      "name": "troubleshoot_issue_timeout",
+      "value": "Connection times out"
+    },
+    {
+      "name": "troubleshoot_issue_tailscale",
+      "value": "Tailscale cannot reach it"
+    },
+    {
+      "name": "troubleshoot_issue_vpn",
+      "value": "Another VPN is on"
+    },
+    {
+      "name": "troubleshoot_issue_notifications",
+      "value": "Notifications do not arrive"
+    },
+    {
+      "name": "troubleshoot_wifi_step1",
+      "value": "Both devices must be on the same LAN (unless using Tailscale)."
+    },
+    {
+      "name": "troubleshoot_wifi_step2",
+      "value": "Try reconnecting Wi-Fi on both devices."
+    },
+    {
+      "name": "troubleshoot_firewall_step1",
+      "value": "Make sure the desktop firewall allows Orca."
+    },
+    {
+      "name": "troubleshoot_firewall_step2",
+      "value": "Default port 6768; allow it if needed."
+    },
+    {
+      "name": "troubleshoot_desktop_step1",
+      "value": "Open Orca on the computer."
+    },
+    {
+      "name": "troubleshoot_desktop_step2",
+      "value": "Try restarting Orca."
+    },
+    {
+      "name": "troubleshoot_timeout_step1",
+      "value": "Check the phone’s Wi-Fi signal."
+    },
+    {
+      "name": "troubleshoot_timeout_step2",
+      "value": "Return to Hosts and retry."
+    },
+    {
+      "name": "troubleshoot_tailscale_step1",
+      "value": "Keep Tailscale on."
+    },
+    {
+      "name": "troubleshoot_tailscale_step2",
+      "value": "Toggle the tunnel off and on in Tailscale."
+    },
+    {
+      "name": "troubleshoot_vpn_step1",
+      "value": "Disable other VPNs or allow LAN access."
+    },
+    {
+      "name": "troubleshoot_notifications_step1",
+      "value": "Check system notification permission and Focus mode."
+    },
+    {
+      "name": "connection_no_hosts",
+      "value": "No paired hosts"
+    },
+    {
+      "name": "connection_status_unknown",
+      "value": "Status unknown"
+    },
+    {
+      "name": "connection_app",
+      "value": "App"
+    },
+    {
+      "name": "connection_empty",
+      "value": "No connection events yet"
+    },
+    {
+      "name": "connection_copy_report",
+      "value": "Copy report"
+    },
+    {
+      "name": "connection_copied",
+      "value": "Copied"
+    },
+    {
+      "name": "connection_copy_failed",
+      "value": "Copy failed"
+    },
+    {
+      "name": "connection_redacted",
+      "value": "Redacted: never includes terminal content or credentials"
+    },
+    {
+      "name": "about_tagline",
+      "value": "Open-source agent IDE for 100x builders"
+    }
+  ]
+}
