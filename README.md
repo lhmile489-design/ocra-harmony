@@ -74,6 +74,7 @@ $HDC = 'D:\Program Files\Huawei\api26.1\DevEco Studio\sdk\default\openharmony\to
 | HM-TEST | 本地单测 | `& $HVIGORW test --mode module -p module=entry@default -p product=default --no-daemon`，然后 `node tools/assert-test-result.mjs` | **已验证（2026-12-06）**：`Tests run: 154, Failure: 0, Error: 0, Pass: 154`，checker exit 0（M4-02A 33 例；M4-02B 30 例；M4-03A 5 例；M4-03B 8 例）。注意：**hvigor 在断言失败时仍 exit 0**，门禁必须用 `tools/assert-test-result.mjs` 解析结果（故意失败时该脚本 exit 1） |
 | HM-TEST（设备） | 设备测试 | `& $HVIGORW onDeviceTest --mode module -p product=default --no-daemon` | **阻塞于签名（2026-12-02）**：报错 `entry-default-signed.hap does not exist. Check whether the hap/hsp package is signed.`。需先决定签名方式（见 PLAN-M0 待办），未验证 |
 | HM-TOKENS | 设计令牌比对 | `node tools/compare-design-tokens.mjs` | **已验证（2026-12-02）**：68 个颜色令牌 ×2 主题 + 34 个尺寸令牌与 DESIGN.md 第 3 节逐项一致；故意改错一个值后 exit 1，撤回后恢复 0 |
+| HM-HYGIENE | CI 卫生检查（多语言键 / UTF-8 无 BOM / SVG / 敏感文件） | `node tools/check-ci-hygiene.mjs` | **已验证（2026-12-06）**：检查 `base`/`en_US` 字符串键完全一致、文本 UTF-8 无 BOM 且无替换字符、SVG 纯 ASCII、Git 未跟踪证书或 `local.properties` |
 | HM-TERMINAL-ASSET | 重新生成终端 rawfile 页面 | 在 `../../mobile/` 下：`npx tsx ../harmony/ocraHarmony/tools/build-terminal-rawfile.ts` | **已验证（2026-12-05）**：从 mobile 的 xterm 源生成 `entry/src/main/resources/rawfile/terminal/index.html`（约 2.4 MB）；不新增 ohpm 依赖，运行时不在线加载 |
 | ORCA-MOCK | 不依赖桌面的模拟服务端 | 在 `../../mobile/` 下：`$env:PORT = 6769; pnpm mock-server`（pnpm 未全局安装时用 `npx --yes pnpm@12.18.0 mock-server`） | **已验证（2026-12-02）**：端口 6769 监听；模拟器访问地址 **`ws://10.0.2.2:6769`**。本机 6768 被真实 Orca 桌面占用，**不要**用 6768。令牌为 Mock 固定测试值 `mock-device-token`（非真实设备令牌）。**固定主机公钥**：Mock 启动所用 key file 必须与 `core/transport/testing/MockServerFixture.ets` 的公钥一致；若重新生成 key file，需同步 fixture，否则传输自检与配对会因公钥不匹配失败。私钥不得入库 |
 | ORCA-DESKTOP | 真实桌面联调 | 在 `../../` 下 `pnpm install`、`pnpm dev` | 见 `../../mobile/README.md`；未在本项目验证 |
@@ -92,9 +93,22 @@ $HDC = 'D:\Program Files\Huawei\api26.1\DevEco Studio\sdk\default\openharmony\to
 
 不要把其他项目命令未经验证就填成可用操作。不在此文件写真实密钥、配对码或设备令牌。
 
-## 7. 项目建立后补充
+## 7. CI 工作流与自托管 Runner 接入
 
-- DevEco Studio 与 SDK 版本、命令行工具安装方式。
-- 签名配置方式（不提交证书与密码）。
-- 联调方式：Mock Server、真实桌面、Relay。
-- 常见问题与已知限制。
+工作流定义在 [.github/workflows/ci.yml](.github/workflows/ci.yml)，触发条件为推送 `main`、向 `main` 提 PR 及手动触发（`workflow_dispatch`）：
+
+1. **Job 1（`lint-and-hygiene`，GitHub 云端 `ubuntu-latest`）**：运行 `HM-TOKENS`（设计令牌比对）与 `HM-HYGIENE`（多语言键、UTF-8 无 BOM、SVG ASCII、敏感文件守卫）。
+2. **Job 2（`harmony-test-and-build`，Windows 自托管 Runner，标签 `self-hosted, windows, harmonyos`）**：依赖 Job 1 通过后执行 `ohpm install --all` → `HM-TEST`（`hvigorw test` + `tools/assert-test-result.mjs`）→ `HM-BUILD`（`hvigorw assembleHap`），并上传测试报告与 `entry-default-unsigned.hap` 产物（保留 14 天）。
+
+### 7.1 首次注册本机 Windows Self-hosted Runner（私有仓库）
+
+1. 打开 GitHub 仓库 → **Settings → Actions → Runners → New self-hosted runner**，系统选择 **Windows / x64**。
+2. 在本机新建固定目录（如 `C:\actions-runner`，避免含中文或空格路径），按 GitHub 页面给出的 PowerShell 命令下载解压并执行 `.\config.cmd`。
+3. 配置向导问到自定义标签（additional labels）时，务必填入 **`harmonyos`**（与工作流中的 `runs-on: [self-hosted, windows, harmonyos]` 对应）。
+4. 若 DevEco Studio 不在默认路径 `D:\Program Files\Huawei\api26.1\DevEco Studio`，可在仓库 **Settings → Secrets and variables → Actions → Variables** 新增变量 `DEVECO_STUDIO_HOME` 指向实际安装目录。
+5. 运行 `.\run.cmd` 启动监听（如需开机常驻，可在管理员 PowerShell 中重新配置为 Windows 服务）。
+
+### 7.2 后续待补充（CD 与签名）
+
+- 签名配置方式与正式发布流水线（不提交证书与密码，经 GitHub Secrets 动态注入签名并打 Release `.hap`/`.app`，归 M6）。
+- 联调方式（Mock Server、真实桌面、Relay）与常见问题。
