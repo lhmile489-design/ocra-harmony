@@ -35,6 +35,7 @@ import {
 } from './PairingService';
 import { HostConnectionManager } from '../hosts/HostConnectionManager';
 import { RelayMaintenanceService } from '../hosts/RelayMaintenance';
+import { NotificationCoordinator } from '../notifications/NotificationCoordinator';
 import { retryPendingHostCleanups } from '../hosts/HostRemoval';
 import { WorktreeStore } from '../worktrees/WorktreeStore';
 
@@ -65,6 +66,7 @@ export class PairingRuntime {
   service: PairingService;
   connections: HostConnectionManager;
   worktrees: WorktreeStore;
+  notifications: NotificationCoordinator;
   relaySocketFactory: RelaySocketFactory;
   relayCryptoFactory: RelayHandshakeCryptoFactory;
   relayHttp: RelayHttpClient;
@@ -76,6 +78,7 @@ export class PairingRuntime {
     service: PairingService,
     connections: HostConnectionManager,
     worktrees: WorktreeStore,
+    notifications: NotificationCoordinator,
     relaySocketFactory: RelaySocketFactory,
     relayCryptoFactory: RelayHandshakeCryptoFactory,
     relayHttp: RelayHttpClient
@@ -86,6 +89,7 @@ export class PairingRuntime {
     this.service = service;
     this.connections = connections;
     this.worktrees = worktrees;
+    this.notifications = notifications;
     this.relaySocketFactory = relaySocketFactory;
     this.relayCryptoFactory = relayCryptoFactory;
     this.relayHttp = relayHttp;
@@ -150,6 +154,9 @@ async function createRuntime(context: common.Context): Promise<PairingRuntime> {
     relay, relaySocketFactory, relayCryptoFactory, relayHttp, relayMaintenance);
   connections.startNetworkMonitoring(context);
   const worktrees = new WorktreeStore(connections);
+  const notifications = new NotificationCoordinator(
+    connections, worktrees, kv, context.applicationInfo.name);
+  notifications.start();
   await hosts.ensureSchemaVersion();
   await retryPendingHostCleanups(kv, hosts, relay).catch((): void => {});
   // 崩溃恢复在后台执行，不阻塞首页；journal 不存在时立即返回。
@@ -161,7 +168,7 @@ async function createRuntime(context: common.Context): Promise<PairingRuntime> {
   recovery.now = (): number => Date.now();
   recoverPendingRelayPairing(recovery).catch((): void => {});
   return new PairingRuntime(
-    kv, hosts, relay, service, connections, worktrees,
+    kv, hosts, relay, service, connections, worktrees, notifications,
     relaySocketFactory, relayCryptoFactory, relayHttp
   );
 }

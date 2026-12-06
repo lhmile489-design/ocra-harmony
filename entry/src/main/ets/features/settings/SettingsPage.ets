@@ -176,7 +176,7 @@ export struct SettingsContent {
       })
       Divider().strokeWidth(0.5).color($r('app.color.border_subtle')).margin({ left: 56 })
       this.row($r('sys.symbol.bell'), AppI18n.text('settings_notifications'), '', () => {
-        this.toast(AppI18n.text('settings_coming_soon'));
+        this.pathStack.pushPath({ name: 'NotificationSettings' });
       })
       Divider().strokeWidth(0.5).color($r('app.color.border_subtle')).margin({ left: 56 })
       this.row($r('sys.symbol.mic'), AppI18n.text('settings_voice'), '', () => {

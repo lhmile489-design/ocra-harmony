@@ -49,6 +49,9 @@ import { HostEditContent } from '../hosts/HostEditPage';
 import { ProtocolBlockContent } from '../hosts/ProtocolBlockPage';
 import { TerminalProbeContent } from '../../pages/TerminalProbePage';
 import { SessionContent, SessionParam } from '../terminal/SessionPage';
+import { NotificationSettingsContent } from '../notifications/NotificationSettingsPage';
+import { NotificationRouter, NotificationRouteListener } from '../../core/notifications/NotificationRouter';
+import { NotificationRoute } from '../../core/notifications/NotificationPolicy';
 import { HostEditParam, ProtocolBlockParam } from '../hosts/HostRoutes';
 import { AgentsTabContent } from '../agents/AgentsTab';
 import { HostWorkspacesContent, HostWorkspacesParam } from '../hosts/HostWorkspacesPage';
@@ -102,11 +105,17 @@ export struct HomeFrameContent {
   @Local worktreesLoading: boolean = false;
   @Local worktreesError: boolean = false;
   private worktreeListener: (() => void) | null = null;
+  private notificationRouteListener: NotificationRouteListener | null = null;
+  private pendingNotificationRoute: NotificationRoute | null = null;
   private readonly materialEnabled: boolean = MaterialUtil.supported() && !FORCE_NO_MATERIAL;
   private readonly homeScroller: Scroller = new Scroller();
   private readonly tabsController: HdsTabsController = new HdsTabsController();
 
   aboutToAppear(): void {
+    this.notificationRouteListener = (route: NotificationRoute): void => {
+      this.handleNotificationRoute(route);
+    };
+    NotificationRouter.setListener(this.notificationRouteListener);
     this.languageUnsubscribe = AppI18n.subscribe((): void => {
       this.languageTick++;
     });
@@ -123,6 +132,47 @@ export struct HomeFrameContent {
       this.openPairLink(pending);
     }
     this.loadPairedHosts();
+  }
+
+  aboutToDisappear(): void {
+    if (this.notificationRouteListener !== null) {
+      NotificationRouter.clearListener(this.notificationRouteListener);
+      this.notificationRouteListener = null;
+    }
+  }
+
+  private handleNotificationRoute(route: NotificationRoute): void {
+    if (this.runtime === null) {
+      this.pendingNotificationRoute = route;
+      return;
+    }
+    const host: StoredHostProfile | null = this.hostById(route.hostId);
+    if (host === null) {
+      this.toast(AppI18n.text('notif_host_missing'));
+      return;
+    }
+    const snapshot = this.runtime.connections.getSnapshot(route.hostId);
+    if (snapshot !== null && snapshot.state === HostConnectionState.ONLINE) {
+      let worktreeName: string = route.worktreeId;
+      const rows: WorktreeRow[] = this.runtime.worktrees.getRows(route.hostId);
+      for (let i = 0; i < rows.length; i++) {
+        if (rows[i].worktreeId === route.worktreeId) {
+          worktreeName = rows[i].displayName.length > 0
+            ? rows[i].displayName
+            : (rows[i].branch.length > 0 ? rows[i].branch : route.worktreeId);
+          break;
+        }
+      }
+      this.pathStack.pushPath({
+        name: 'Session',
+        param: new SessionParam(route.hostId, route.worktreeId, worktreeName)
+      });
+    } else {
+      this.pathStack.pushPath({
+        name: 'HostWorkspaces',
+        param: new HostWorkspacesParam(route.hostId)
+      });
+    }
   }
 
   private async loadPairedHosts(): Promise<void> {
@@ -150,6 +200,11 @@ export struct HomeFrameContent {
       runtime.worktrees.start(this.pairedHosts);
       this.refreshWorktreeState(runtime);
       this.checkProtocolBlock();
+      if (this.pendingNotificationRoute !== null) {
+        const route: NotificationRoute = this.pendingNotificationRoute;
+        this.pendingNotificationRoute = null;
+        this.handleNotificationRoute(route);
+      }
     } catch (error) {
       this.pairedHosts = [];
       this.hostListLoaded = true;
@@ -378,6 +433,8 @@ export struct HomeFrameContent {
       TransportProbeContent()
     } else if (name === 'RelayProbe') {
       RelayProbeContent()
+    } else if (name === 'NotificationSettings') {
+      NotificationSettingsContent({ pathStack: this.pathStack })
     }
   }
 
@@ -1102,6 +1159,7 @@ export struct HomeFrameContent {
     try {
       this.runtime.connections.remove(hostId);
       await removeHostWithIntent(this.runtime.kv, this.runtime.hosts, hostId, this.runtime.relay);
+      await this.runtime.notifications.onHostRemoved(hostId);
       const hosts: StoredHostProfile[] | null = await this.runtime.hosts.loadHosts();
       this.pairedHosts = hosts === null ? [] : hosts;
       this.hostStates = this.runtime.connections.getSnapshots();

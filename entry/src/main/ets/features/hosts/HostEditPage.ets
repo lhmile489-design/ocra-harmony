@@ -158,6 +158,7 @@ export struct HostEditContent {
       const runtime = await getPairingRuntime(getContext(this) as common.Context);
       runtime.connections.remove(host.id);
       await removeHostWithIntent(runtime.kv, runtime.hosts, host.id, runtime.relay);
+      await runtime.notifications.onHostRemoved(host.id);
       pairingIntake.notifyPaired(host.id);
       this.removeVisible = false;
       this.pathStack.clear();

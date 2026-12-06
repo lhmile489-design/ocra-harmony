@@ -6,6 +6,8 @@ import { AppI18n } from '../core/i18n/AppI18n';
 import { AppAppearance } from '../core/settings/AppAppearance';
 import { ConnectionLogStore } from '../core/diagnostics/ConnectionLogStore';
 import { getPairingRuntime } from '../features/pairing/PairingRuntime';
+import { NotificationRouter } from '../core/notifications/NotificationRouter';
+import { NotificationRoute, parseNotificationRoute } from '../core/notifications/NotificationPolicy';
 
 const DOMAIN = 0x0000;
 
@@ -15,10 +17,24 @@ export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
     this.capturePairingLink(want);
+    this.captureNotificationRoute(want);
   }
 
   onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     this.capturePairingLink(want);
+    this.captureNotificationRoute(want);
+  }
+
+  private captureNotificationRoute(want: Want): void {
+    const parameters: Record<string, Object> | undefined =
+      want.parameters as Record<string, Object> | undefined;
+    if (parameters === undefined || parameters === null) {
+      return;
+    }
+    const route: NotificationRoute | null = parseNotificationRoute(parameters);
+    if (route !== null) {
+      NotificationRouter.deliver(route);
+    }
   }
 
   private capturePairingLink(want: Want): void {
@@ -96,6 +112,7 @@ export default class EntryAbility extends UIAbility {
     ConnectionLogStore.record('app', 'info', 'App returned to foreground', '', 'app-foreground');
     getPairingRuntime(this.context).then((runtime): void => {
       runtime.connections.onAppForeground();
+      runtime.notifications.refreshPreferences().catch((): void => {});
     }).catch((): void => {});
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onForeground');
   }

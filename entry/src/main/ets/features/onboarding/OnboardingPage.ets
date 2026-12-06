@@ -1,13 +1,15 @@
 /**
  * B1-02 首次引导（M1-03）。
- * 步骤 1 会话打开方式写入 orca:defaultSessionView；步骤 2 只做通知界面与跳过，
- * 系统通知授权与注册留 M5（PRD / PLAN-M1 第 7 节）。
+ * 步骤 1 会话打开方式写入 orca:defaultSessionView；步骤 2 请求系统通知授权并写入
+ * orca:pushNotificationsEnabled（M5-02）。
  * 设计依据：docs/design/B1-02-onboarding-*-spec.png。
  */
 import { AppI18n } from '../../core/i18n/AppI18n';
 import { common } from '@kit.AbilityKit';
 import { getPairingRuntime } from '../pairing/PairingRuntime';
 import { MobileSessionView, SessionViewPreference } from './SessionViewPreference';
+import { NotificationConsent, NotificationPreferences } from '../../core/notifications/NotificationPreferences';
+import { requestNotificationPermission } from '../../core/notifications/LocalNotifications';
 
 const BUSY_CHAT: string = 'chat';
 const BUSY_TERMINAL: string = 'terminal';
@@ -43,15 +45,30 @@ export struct OnboardingContent {
     }
   }
 
-  private chooseNotification(choice: string): void {
+  private async chooseNotification(choice: string): Promise<void> {
     if (this.busy()) {
       return;
     }
     this.busyChoice = choice;
-    setTimeout((): void => {
+    this.error = '';
+    try {
+      const context = getContext(this) as common.UIAbilityContext;
+      const runtime = await getPairingRuntime(context);
+      const prefs = new NotificationPreferences(runtime.kv);
+      if (choice === BUSY_ENABLE) {
+        const granted: boolean = await requestNotificationPermission(context);
+        await prefs.saveConsent(
+          granted ? NotificationConsent.ENABLED : NotificationConsent.DISABLED);
+      } else {
+        await prefs.saveConsent(NotificationConsent.DISABLED);
+      }
+      runtime.notifications.refreshPreferences().catch((): void => {});
       this.busyChoice = '';
       this.finish();
-    }, 180);
+    } catch (error) {
+      this.busyChoice = '';
+      this.error = AppI18n.text('notif_save_failed');
+    }
   }
 
   private finish(): void {

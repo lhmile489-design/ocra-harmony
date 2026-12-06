@@ -20,6 +20,9 @@ import relayRecoveryTest from './RelayRecovery.test';
 import logicalRpcClientTest from './LogicalRpcClient.test';
 import connectionPathTest from './ConnectionPath.test';
 import relayMaintenanceTest from './RelayMaintenance.test';
+import notificationPolicyTest from './NotificationPolicy.test';
+import notificationPreferencesTest from './NotificationPreferences.test';
+import stateEdgeDetectorTest from './StateEdgeDetector.test';
 
 export default function testsuite() {
   localUnitTest();
@@ -44,4 +47,7 @@ export default function testsuite() {
   logicalRpcClientTest();
   connectionPathTest();
   relayMaintenanceTest();
+  notificationPolicyTest();
+  notificationPreferencesTest();
+  stateEdgeDetectorTest();
 }

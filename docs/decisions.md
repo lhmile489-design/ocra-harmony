@@ -116,7 +116,7 @@
 - 日期与状态：2026-12-06，**已采纳**（M4-01 契约细化提出；用户 2026-12-06 验收 M4-01 时确认本方案与“自动竞速、无手动路径开关”）。
 - 背景与问题：M4 需在鸿蒙 Asset 单条 Value ≤ 1024 B（M0-05 实测）的约束下保存 Android `MobileRelayCredentialBundle` 的 `deviceToken`、`current`/`grace`/`pending` resume token、invite token 与 journal；Android 单条 JSON 满载约 700–900 B，直接照搬可能因 JSON/编码开销越界。
 - 已知事实：Asset 单条 1024 B 成功、1536 B 起报 401；Preferences 单条上限 16 MB 且无秘密存储保证；`DEVICE_UNLOCKED` 锁屏读失败；Relay token 为 43 字符 base64url；Android overlay/journal 均为非秘密元数据。
-- 提议：
+- 采纳内容：
   - **秘密 token 分键存 Asset**：current/grace/pending、pairing journal 的 device/invite/pending resume、direct-upgrade pending 各一别名，单条目标 ≤256 B；
   - **非秘密元数据存 Preferences**：版本/hash/expiresAt/reqId/hostId/relay endpoint、journal metadata、overlay；token 不进入 Preferences/日志；
   - **配对自动竞速**：直连与 Relay 并行，直连优先、不增加手动开关（已由用户 2026-12-06 确认）；
@@ -125,3 +125,25 @@
 - 代价与风险：读写跨两个存储，需保证成对与恢复顺序；锁屏时只能暂停；M4-02 必须补单测/设备自检。
 - 受影响资料：数据库设计 §3.2、API §2.10、M4-02/M4-03、PLAN-M4。
 - 正文同步情况：数据库设计 §3.2 与 API §2.10 已按本方案写入（2026-12-06）；用户 2026-12-06 验收 M4-01 时确认，状态改为已采纳。
+
+### D-007：R-05 降级与通知交付边界（已采纳，2026-12-06）
+
+- 日期与状态：2026-12-06，**已采纳**（用户 2026-12-06 确认 M5-01 与 D-007，并放行 M5-02）。
+- 背景与问题：M5 需要确定在 Orca 云推送网关不支持鸿蒙平台时，通知功能交付到什么程度，以及 B1-14 的投递规则、文案与“无收件箱”如何落地。
+- 已知事实：
+  - `src/shared/notifications/mobile-push-contract.ts` 的 `MOBILE_PUSH_PLATFORMS` 仅 `['ios','android']`；云推送网关契约不在本仓库；用户未提供网关支持鸿蒙的计划或主仓/网关改动授权。
+  - Notification Kit（`@ohos.notificationManager`）权限/发布/取消/角标/打开系统设置 API 在 API 26 可用，无需正式签名或云网关；Push Kit `getToken` 依赖 AGC 应用身份、Push 权益与正式签名（错误 1000900010/12/14）。
+  - 桌面 `notifications.subscribe`（权限 `workspace`）对手机可用，事件含 `desktopAllowed`/`desktopAway`/`notificationEpoch`/`Seq`、`terminal-bell`/`plugin` 来源；旧宿主可能不支持。
+  - Android 通知设置无应用内历史收件箱；偏好键 `orca:notificationDeliveryPreferences` 与总开关，投递规则四项。
+- 提议：
+  - **R-05 降级**：M5 只交付 M5-02 前台连接内状态提醒 + 本地系统通知 + 通知设置；M5-03（Push Kit 注册/远程推送）为条件任务，**当前不执行**；不伪造后台/离线推送，不申请长时后台保活。
+  - **通知来源**：优先 `notifications.subscribe`；旧宿主/订阅失败降级为 `WorktreeStore` 状态边沿（首次加载建基线）。
+  - **无应用内收件箱**：历史通知由系统通知中心承载；B1-14 为开关 + 投递规则 + 测试通知。
+  - **`onlyWhenDesktopAway`**：仅桌面通知流提供 `desktopAway` 时生效；降级模式禁用该行并提示“当前主机不支持桌面离开检测”。
+  - **B1-14 偏差**：隐藏 Android “7 天未打开后暂停推送” footer（本地通知无此机制）；文案不出现“后台/离线推送”；测试通知使用本地 `publish`，不调用 `notifications.testPush`。
+  - **角标**：本地按已连接主机 `needsYou` 总数 `setBadgeNumber`；关闭/移除/无主机清零。
+  - **偏好**：`orca:pushNotificationsEnabled`（`unset|enabled|disabled`）、`orca:notificationDeliveryPreferences`（四布尔默认 true/false/true/true）、`orca:notificationWatermark.v1.<hostId>`（epoch/seq，补发只去重不展示）。
+- 原因：在网关缺位时仍交付用户可用的提醒闭环（前台 + 本地通知 + 点击直达），避免伪造远程推送与后台保活；与 D-002/D-005 一致。
+- 代价与风险：应用未打开/后台时收不到通知；`onlyWhenDesktopAway` 在旧宿主降级模式不可用；后续网关支持鸿蒙时需重新规划 M5-03 并更新文案/发布说明。
+- 受影响资料：PRD HM-F05、API §2.11、数据库设计 §3.3、技术设计 §2.2/§4.9/§7、PLAN-M5。
+- 正文同步情况：上述章节已按本方案写入（2026-12-06）；用户 2026-12-06 确认 M5-01 与 D-007，状态改为已采纳。

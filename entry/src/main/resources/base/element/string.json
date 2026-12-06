@@ -542,7 +542,7 @@
     },
     {
       "name": "m3_073",
-      "value": "电脑空闲时，如果智能体已完成或需要你处理，Orca 的推送服务会通知这部手机"
+      "value": "Orca 会在已连接时提醒你 agent 完成或需要你处理；当前版本不包含后台云推送。"
     },
     {
       "name": "m3_074",
@@ -1283,6 +1283,130 @@
     {
       "name": "connection_path_direct_tailscale",
       "value": "Direct · Tailscale"
+    },
+    {
+      "name": "notif_settings_title",
+      "value": "通知"
+    },
+    {
+      "name": "notif_enable",
+      "value": "开启通知"
+    },
+    {
+      "name": "notif_enable_description",
+      "value": "当 agent 需要你或完成任务时，在手机上提醒你。"
+    },
+    {
+      "name": "notif_not_now",
+      "value": "暂不开启"
+    },
+    {
+      "name": "notif_master",
+      "value": "允许通知"
+    },
+    {
+      "name": "notif_away",
+      "value": "仅当我不在电脑前"
+    },
+    {
+      "name": "notif_away_hint",
+      "value": "电脑空闲 3 分钟或锁屏"
+    },
+    {
+      "name": "notif_needs_input",
+      "value": "仅当 agent 需要我"
+    },
+    {
+      "name": "notif_needs_input_hint",
+      "value": "仅权限请求与提问"
+    },
+    {
+      "name": "notif_sound",
+      "value": "通知声音"
+    },
+    {
+      "name": "notif_suppress_viewing",
+      "value": "不提醒我正在查看的工作区"
+    },
+    {
+      "name": "notif_system_disabled",
+      "value": "通知已在系统设置中关闭"
+    },
+    {
+      "name": "notif_open_settings",
+      "value": "打开系统设置"
+    },
+    {
+      "name": "notif_open_settings_failed",
+      "value": "无法打开系统设置"
+    },
+    {
+      "name": "notif_test",
+      "value": "发送测试通知"
+    },
+    {
+      "name": "notif_testing",
+      "value": "正在发送…"
+    },
+    {
+      "name": "notif_test_failed",
+      "value": "测试通知发送失败"
+    },
+    {
+      "name": "notif_save_failed",
+      "value": "保存通知设置失败"
+    },
+    {
+      "name": "notif_load_failed",
+      "value": "读取通知设置失败"
+    },
+    {
+      "name": "notif_enabled_hint",
+      "value": "已开启；当前版本提供前台提醒与本地通知。"
+    },
+    {
+      "name": "notif_disabled_hint",
+      "value": "通知已关闭"
+    },
+    {
+      "name": "notif_away_unsupported",
+      "value": "当前主机不支持桌面离开检测"
+    },
+    {
+      "name": "notif_test_title",
+      "value": "Orca 测试通知"
+    },
+    {
+      "name": "notif_test_body",
+      "value": "如果你看到这条通知，说明本地通知可用。"
+    },
+    {
+      "name": "notif_needs_title",
+      "value": "%s 需要你"
+    },
+    {
+      "name": "notif_finished_title",
+      "value": "%s 已完成"
+    },
+    {
+      "name": "notif_needs_body",
+      "value": "点击进入会话"
+    },
+    {
+      "name": "notif_finished_body",
+      "value": "点击查看会话"
+    },
+    {
+      "name": "notif_permission_denied",
+      "value": "系统通知未授权，可在系统设置中开启"
+    },
+    {
+      "name": "notif_host_missing",
+      "value": "主机已不存在"
+    },
+    {
+      "name": "notif_saving",
+      "value": "保存中…"
     }
   ]
 }

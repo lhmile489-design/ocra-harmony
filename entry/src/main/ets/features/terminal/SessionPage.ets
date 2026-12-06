@@ -98,10 +98,16 @@ export struct SessionContent {
   aboutToAppear(): void {
     this.load();
     this.loadTerminalPreferences();
+    getPairingRuntime(getContext(this) as common.Context).then((runtime): void => {
+      runtime.notifications.setViewing(this.hostId, this.worktreeId);
+    }).catch((): void => {});
   }
 
   aboutToDisappear(): void {
     this.stopSubscriptions();
+    if (this.runtime !== null) {
+      this.runtime.notifications.clearViewing(this.hostId, this.worktreeId);
+    }
   }
 
   private toast(message: string): void {

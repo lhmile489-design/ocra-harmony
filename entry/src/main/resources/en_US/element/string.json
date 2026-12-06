@@ -542,7 +542,7 @@
     },
     {
       "name": "m3_073",
-      "value": "Orca’s push service tells this phone when an agent finishes or needs you while your computer is idle."
+      "value": "Orca alerts you while connected when an agent finishes or needs you. This version does not include background cloud push."
     },
     {
       "name": "m3_074",
@@ -1283,6 +1283,130 @@
     {
       "name": "connection_path_direct_tailscale",
       "value": "Direct · Tailscale"
+    },
+    {
+      "name": "notif_settings_title",
+      "value": "Notifications"
+    },
+    {
+      "name": "notif_enable",
+      "value": "Enable notifications"
+    },
+    {
+      "name": "notif_enable_description",
+      "value": "Get notified on this phone when an agent needs you or finishes a task."
+    },
+    {
+      "name": "notif_not_now",
+      "value": "Not now"
+    },
+    {
+      "name": "notif_master",
+      "value": "Allow notifications"
+    },
+    {
+      "name": "notif_away",
+      "value": "Only when I'm away"
+    },
+    {
+      "name": "notif_away_hint",
+      "value": "Idle for 3 minutes or locked"
+    },
+    {
+      "name": "notif_needs_input",
+      "value": "Only when an agent needs me"
+    },
+    {
+      "name": "notif_needs_input_hint",
+      "value": "Permissions and questions only"
+    },
+    {
+      "name": "notif_sound",
+      "value": "Notification sound"
+    },
+    {
+      "name": "notif_suppress_viewing",
+      "value": "Not for the workspace I'm viewing"
+    },
+    {
+      "name": "notif_system_disabled",
+      "value": "Notifications are disabled in system settings."
+    },
+    {
+      "name": "notif_open_settings",
+      "value": "Open settings"
+    },
+    {
+      "name": "notif_open_settings_failed",
+      "value": "Could not open system settings."
+    },
+    {
+      "name": "notif_test",
+      "value": "Send test notification"
+    },
+    {
+      "name": "notif_testing",
+      "value": "Sending…"
+    },
+    {
+      "name": "notif_test_failed",
+      "value": "Could not send test notification."
+    },
+    {
+      "name": "notif_save_failed",
+      "value": "Could not save notification settings."
+    },
+    {
+      "name": "notif_load_failed",
+      "value": "Could not load notification settings."
+    },
+    {
+      "name": "notif_enabled_hint",
+      "value": "On. This version provides foreground alerts and local notifications."
+    },
+    {
+      "name": "notif_disabled_hint",
+      "value": "Notifications are off"
+    },
+    {
+      "name": "notif_away_unsupported",
+      "value": "This host does not report desktop presence."
+    },
+    {
+      "name": "notif_test_title",
+      "value": "Orca test notification"
+    },
+    {
+      "name": "notif_test_body",
+      "value": "If you see this, local notifications are working."
+    },
+    {
+      "name": "notif_needs_title",
+      "value": "%s needs you"
+    },
+    {
+      "name": "notif_finished_title",
+      "value": "%s finished"
+    },
+    {
+      "name": "notif_needs_body",
+      "value": "Tap to open the session"
+    },
+    {
+      "name": "notif_finished_body",
+      "value": "Tap to view the session"
+    },
+    {
+      "name": "notif_permission_denied",
+      "value": "Notification permission is off. Enable it in system settings."
+    },
+    {
+      "name": "notif_host_missing",
+      "value": "This computer is no longer paired."
+    },
+    {
+      "name": "notif_saving",
+      "value": "Saving…"
     }
   ]
 }

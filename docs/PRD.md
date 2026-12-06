@@ -36,7 +36,7 @@
 | HM-F02 | 主机列表、编辑主机名与地址、移除、连接状态与重连 | `index`、`h/[hostId]/edit`、`connection-log` | P0 | 是 | HM-F01 |
 | HM-F03 | 工作区列表与 agent 状态（跨主机汇总） | `h/[hostId]/index`、`group/[groupId]` | P0 | 是 | HM-F02 |
 | HM-F04 | 终端会话：查看回放、输入、快捷键行、Live 模式、选择复制 | `h/[hostId]/session/[worktreeId]`、`terminal-*` | P0 | 是（M2） | HM-F03，终端渲染方案 |
-| HM-F05 | 推送通知（agent 完成 / 需要输入） | `notifications`、`notification-opt-in` | P0（依 R-05 可降 P1） | 是，有条件（M5） | 推送网关支持鸿蒙 |
+| HM-F05 | 通知与状态提醒（agent 完成 / 需要输入） | `notifications`、`notification-opt-in` | P1（R-05 降级：前台提醒 + 本地通知；远程推送为条件任务） | 是（M5-02；M5-03 条件不执行） | R-05 结论（2026-12-06）：网关暂不支持鸿蒙 |
 | HM-F06 | Chat UI 会话视图、附件图片、斜杠命令、模型选择 | `session`（Chat 模式）、`native-chat-settings` | P1 | 否，后续里程碑 | HM-F04 |
 | HM-F07 | 语音输入 | `voice-settings` | P2 | 否，后续里程碑 | 麦克风权限、音频方案 |
 | HM-F08 | 源码管理：变更、暂存、提交、PR、Review | `source-control`、`pr`、`review` | P1 | 否，后续里程碑 | HM-F03 |
@@ -262,6 +262,36 @@
 - 设计稿：B1-11（会话页正常/加载/空/断线/提交中/Live）、B1-12（标签长按菜单/批量关闭确认）、B1-13（字号弹层）；终端区浅/深主题固定 `terminal_bg #1a1b26`。
 - 验收：从工作区进入会话看到最近输出；真实桌面发送回复后 agent 继续；中文输入法、长按选择/复制、快捷键行可用；浅/深系统主题下终端背景固定；1 MB 输出与 30 分钟持续输出无明显卡顿/内存持续增长；与 B1-11/B1-12/B1-13 各状态稿一致。
 - 测试与 Mock 限制：Mock 仅支持 `session.tabs.list/subscribe/unsubscribe`、`terminal.list/subscribe/send/unsubscribe`，不支持 create/close/rename/clear/ack/openInputSession/viewport/displayMode；上述能力必须在用户真实桌面验证，不得用 Mock 假成功代替。
+
+### HM-F05 通知与状态提醒（M5）
+
+- 优先级、本期范围：**P1**。R-05 结论（2026-12-06）：Orca 云推送网关当前不支持鸿蒙平台（`MOBILE_PUSH_PLATFORMS=['ios','android']`，网关契约不在本仓库），按 D-002 降级为**前台连接内状态提醒 + 本地系统通知 + 通知设置**；远程推送（M5-03）为条件任务，不执行。不得宣称后台/离线云推送，不申请长时后台保活。
+- 使用者、入口与目标：已配对用户；首次引导 B1-02 步骤 2、设置 → 通知（B1-14）、前台任意页面；当已连接主机上的 agent 需要输入或完成任务时，及时收到本地提醒并一键进入对应会话。
+- 通知来源：
+  - 首选桌面通知流 `notifications.subscribe`（权限 `workspace`，手机可用），参数 `{includeDesktopSuppressed:true}`；事件 `ready`/`notification`/`dismiss`/`end`。`notification` 提供 `source`（`agent-task-complete`/`terminal-bell`/`test`/`plugin`）、`agentState`、`title`、`body`、`worktreeId`、`paneKey`、`executionHost`、`notificationId`、`notificationSeq`、`notificationEpoch`、`desktopAllowed`、`desktopAway`、`attentionKey`、`emittedAt`。
+  - 降级来源：旧宿主不支持通知流或订阅失败时，使用 `WorktreeStore` 每 3 s 快照的状态边沿（首次加载建立基线，不误报）：agent 进入 `waiting`/`blocked`/`needs-input` 视为 `needs-input`；从 `working` 进入 `done`/`failed` 视为 `finished`。降级模式无 `desktopAway`，`onlyWhenDesktopAway` 不生效并在 B1-14 禁用该行、提示“当前主机不支持桌面离开检测”。
+- 投递规则（B1-14）：
+  - 总开关 `orca:pushNotificationsEnabled`：`unset`（未引导）/`enabled`/`disabled`；首次引导开启或跳过都写入明确值。
+  - `orca:notificationDeliveryPreferences`：`onlyWhenDesktopAway`（默认 true）、`onlyWhenAgentNeedsInput`（默认 false）、`sound`（默认 true）、`suppressWhileViewing`（默认 true）；JSON 损坏回退默认值。
+  - 过滤顺序：`desktopAllowed === false` 丢弃；`onlyWhenDesktopAway && desktopAway === false` 丢弃（仅流模式）；`onlyWhenAgentNeedsInput` 仅保留 `agent-task-complete` 的 `needs-input`；`suppressWhileViewing` 且正在查看同一 `(hostId, worktreeId)`（有 `paneKey` 时一并比较）丢弃；声音只影响本地通知 sound。
+  - 去重/冷却：`notificationEpoch + notificationSeq`（无 seq 用 `notificationId`）去重；同一 `attentionKey ?? worktreeId ?? 'global'` 5 s 内只投递一次（最多 50 个 key）。`dismiss` 取消对应本地通知。
+  - 角标：本地通知发布后按已连接主机的 `needsYou` 总数 `setBadgeNumber`；关闭通知、移除主机或无主机时清零。
+  - 测试通知：B1-14 使用本地 `publish`；不调用 `notifications.testPush`（M5-03 条件任务）。
+  - 前台提醒形态：以本地系统通知为主，不额外叠加应用内横幅（设计稿未定义横幅，避免同一事件双重提醒）；应用内仅更新角标与设置页状态。
+- 点击跳转：本地通知携带 `WantAgent` 参数 `{hostId, worktreeId, paneKey?, executionHost?}`；`EntryAbility.onCreate`/`onNewWant` 解析并延迟到 UI 就绪后进入 `Session`；主机离线/凭据失效 → 主机页错误态；主机已移除 → 首页提示。冷/热启动共用同一路由函数。
+- B1-02 步骤 2：入口为首次引导；`normal`（说明 + 开启/跳过）、`submitting`（请求系统权限/保存）、`error`（保存失败）。开启调用 `requestEnableNotification(context)`（@since 10）；系统拒绝时显示引导但不阻断引导完成；跳过写 `disabled`。
+- B1-14 六态：`normal`（已开启 + 投递规则）、`optin`（未开启引导）、`loading`（读取偏好/权限）、`empty`（关闭后收起规则）、`submitting`（测试通知发送中）、`error`（系统通知禁用或保存失败）。行：总开关、四个投递规则、系统禁用提示 + 打开系统设置（`openNotificationSettings(context)`，@since 13）、测试通知。
+- 权限与系统状态：`isNotificationEnabled()`（@since 11）读取；系统禁用时总开关不可用并显示“通知已在系统设置中关闭”；从系统设置返回前台重新读取。应用内开关与系统权限分离：系统未授权时保留用户偏好但不投递。
+- R-05 偏差与文案：不建应用内历史收件箱（系统通知中心承载）；隐藏 Android “7 天未打开后暂停推送” footer（本地通知无此机制）；文案不出现“后台/离线推送”；B1-02 步骤 2 的说明文案同步改为前台提醒；`onlyWhenDesktopAway` 在降级模式禁用并提示。
+- 异常与边界：主机断线/Relay 切换期间不重复投递；同一通知只展示一次；通知发布失败不阻断会话；移除主机后取消该主机通知并清理 watermark；锁屏/后台不重连、不补发（D-005）。
+- 验收：
+  1. 首次引导开启/跳过均持久化；系统拒绝时显示引导；重启后保持。
+  2. B1-14 六态与浅/深主题、320 vp 与设计稿一致；系统禁用提示与打开设置可用；测试通知可触发。
+  3. 模拟或真实桌面 agent 进入 `needs-input`/`finished` 时，前台收到本地通知；当前正在查看同一会话时不重复；5 s 内同一工作区不重复；`onlyWhenAgentNeedsInput` 能过滤 finished；关闭 `sound` 后静音。
+  4. 点击通知冷/热启动进入对应会话；主机离线/凭据失效/已移除时按回退路径处理；角标随 needsYou 变化并在关闭/移除后清零。
+  5. 旧宿主/通知流不可用时，状态边沿降级仍能提醒；`onlyWhenDesktopAway` 行禁用并提示。
+- 测试与 Mock 限制：Mock 不提供 `notifications.subscribe`/推送；通知流与真实点击跳转需用户真实桌面验证；本地通知/权限/角标可在模拟器验证。不得用本地测试通知冒充远程推送验收。
+
 
 ### HM-F15 设置、外观、语言、终端设置与按键、排障、关于、连接日志
 

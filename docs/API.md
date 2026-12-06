@@ -411,6 +411,53 @@
 - 日志 detail 只允许：cell/director 的 host（username/path 去掉）、epoch、关闭码、版本、`acceptedAs`、尝试次数、路径标签。**禁止**：`inviteToken`、`resumeToken`、`pendingResumeToken`、`newResumeTokenHash`、`deviceToken`、`publicKeyB64` 全文、配对码、完整 connect URL 中的敏感查询。
 - 于现有 `ConnectionLogStore` 的通用 token/publicKey/userinfo 脱敏外，M4-02 增加上述 Relay 键名与 `newResumeTokenHash` 的专项单测。
 
+## 2.11 通知与推送（M5-01 契约）
+
+> 状态：R-05 结论（2026-12-06）：Orca 云推送网关暂不支持鸿蒙（`MOBILE_PUSH_PLATFORMS=['ios','android']`，网关契约不在本仓库）。M5-02 使用 `notifications.subscribe` + Notification Kit 本地通知；M5-03（Push Kit 注册）为条件任务，**不执行**。
+> 依据（只读）：`src/shared/rpc-contract/notifications/notifications-params.ts`、`src/main/runtime/rpc/methods/notifications/notifications.ts`、`src/shared/notifications/mobile-push-contract.ts`、`mobile/src/notifications/`。
+
+### 2.11.1 桌面通知流（前台，M5-02 使用）
+
+`notifications.subscribe`（流式；权限 `workspace`；手机在 allowlist 内）：
+
+- 参数（可选）：`{ includeDesktopSuppressed?: boolean }`；手机传 `true` 以接收被桌面抑制的事件，再由客户端按投递规则过滤。
+- 事件（服务端逐帧发送）：
+  - `{ type:'ready', subscriptionId, epoch }`：订阅就绪；`epoch` 为通知计数器生命周期标识。
+  - `{ type:'notification', source, agentState?, title, body, worktreeId?, paneKey?, executionHost?, notificationId?, notificationSeq?, notificationEpoch?, desktopAllowed?, desktopAway?, attentionKey?, emittedAt? }`。
+    - `source`: `agent-task-complete` | `terminal-bell` | `test` | `plugin`。
+    - `agentState`: `needs-input` | `finished`（`agent-task-complete` 映射后）；其他来源可省略。
+    - `desktopAllowed === false` 表示桌面端已抑制；`desktopAway` 表示桌面是否离开（仅流提供）。
+  - `{ type:'dismiss', notificationId, notificationSeq?, notificationEpoch? }`：撤回/关闭对应通知。
+  - `{ type:'end' }`：订阅结束（重连/取消）。
+- `notifications.unsubscribe`（权限 `workspace`）：`{ subscriptionId }` → `{ unsubscribed: true }`。
+- `notifications.getMissedSince`（权限 `workspace`）：`{ lastSeenSeq, epoch?, includeDesktopSuppressed?, deliveredPushes? }` → `{ notifications, epoch, dismissedPushes? }`。手机仅用于去重/补撤回，**不得把补发事件当作新的系统通知再次展示**。
+- `notifications.reportDesktopPresence`（`{away:boolean}`）与 `notifications.pushCoverage`（`{tokenDigests, subject}`）仅桌面 runtime 调用；手机不调用。
+- 兼容：旧宿主返回 `method_not_found`/`forbidden` 或订阅失败时，M5-02 降级为 `WorktreeStore` 状态边沿检测（见 PRD HM-F05），不阻断连接。
+
+### 2.11.2 推送注册（M5-03 条件任务，不执行）
+
+- `notifications.registerPush`（权限 `pairing-admin`；仅 `clientKind=mobile` 且有 `pairedDeviceId`）：
+  - 参数（严格键集）：`{ platform, token, apnsEnvironment?, filter }`；`platform` 当前枚举 `ios|android`；`filter` 为 `{onlyWhenDesktopAway?, onlyWhenAgentNeedsInput?, sound?, badge?}`。
+  - 结果：`{ registered:true, registrationId }` 或 `{ registered:false, reason }`；`reason` ∈ `gateway_unreachable|gateway_rejected|not_mobile|registration_storage_failed|throttled`。
+- `notifications.testPush`（权限 `pairing-admin`；无参数）→ `{ accepted:true }` 或 `{ accepted:false, reason, clockSkewSeconds? }`；`reason` ∈ `not_registered|unavailable|rate_limited|rejected`。
+- `notifications.unregisterPush`（权限 `pairing-admin`；无参数）→ `{ unregistered: boolean }`。
+- **R-05 限制**：平台枚举无 `harmonyos`；手机不得伪造 `ios`/`android` 注册。M5-03 仅在网关支持鸿蒙且用户另行授权后重新规划；Push Token 不得写入 Preferences/日志，届时仅存 Asset 或内存。
+
+### 2.11.3 本地通知（客户端，Notification Kit）
+
+- 权限/开关：`notificationManager.requestEnableNotification(context)`（@since 10）、`isNotificationEnabled()`（@since 11）、`openNotificationSettings(context)`（@since 13）。
+- 发布/取消/角标：`publish(NotificationRequest)`、`cancel(id)`、`cancelAll()`、`setBadgeNumber(n)`（@since 9/10，见技术设计 §2.2）。
+- 本地通知不经过 RPC；标题/正文来自桌面事件（已裁剪）或本地状态摘要（机器名/工作区名/状态），不含终端命令、令牌、公钥或配对码。
+- 点击路由：`WantAgent` 参数 `{hostId, worktreeId, paneKey?, executionHost?}`；`EntryAbility.onCreate`/`onNewWant` 解析，冷/热启动共用同一路由函数；主机离线/凭据失效/已移除按 PRD HM-F05 回退。
+- 去重/冷却：`notificationEpoch+notificationSeq`（无 seq 用 `notificationId`）；同一 `attentionKey ?? worktreeId ?? 'global'` 5 s 内一次；`dismiss` 取消本地通知。
+- 移除主机：取消该主机本地通知、删除 `orca:notificationWatermark.v1.<hostId>`、清理内存基线与角标；M5-03 启用时再前置 `notifications.unregisterPush`。
+
+### 2.11.4 错误、兼容与隐私
+
+- 通知流失败（`method_not_found`/`forbidden`/`end`）→ 降级状态边沿或等待重连后重新订阅；不得把通知失败当作连接失败。
+- 通知发布失败不阻断会话与连接；本地通知权限被系统关闭时只更新 UI 状态，不反复弹窗。
+- 日志/报告中不得出现 Push Token、通知正文中的敏感内容、设备令牌、公钥全文或配对码。
+
 ## 3. 接口目录（首期对照表）
 
 M0 范围登记 `status.get` 与 `worktree.ps`；M1-01 增补直连配对、主机目录、工作区/agent 事件流与激活；其余能力随里程碑首项细化。方法名以桌面路由表为准：`worktree.ps` 在 `src/main/runtime/rpc/server/runtime-rpc-mobile-method-routing.ts:305`。
