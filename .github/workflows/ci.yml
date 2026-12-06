@@ -1,0 +1,117 @@
+name: HarmonyOS CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: harmony-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-hygiene:
+    name: Design Tokens & Hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Compare design tokens (HM-TOKENS)
+        run: node tools/compare-design-tokens.mjs
+
+      - name: Check i18n, UTF-8 encoding, SVG and secret guard (HM-HYGIENE)
+        run: node tools/check-ci-hygiene.mjs
+
+  harmony-test-and-build:
+    name: HarmonyOS Unit Test & Unsigned HAP Build
+    needs: lint-and-hygiene
+    runs-on: [self-hosted, windows, harmonyos]
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: powershell
+    env:
+      # 可在 GitHub 仓库 Settings -> Secrets and variables -> Actions -> Variables 中设置 DEVECO_STUDIO_HOME 覆盖默认路径
+      DEVECO_STUDIO_HOME: ${{ vars.DEVECO_STUDIO_HOME || 'D:\Program Files\Huawei\api26.1\DevEco Studio' }}
+      JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify HarmonyOS toolchain
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sdkHome = Join-Path $env:DEVECO_STUDIO_HOME 'sdk'
+          $ohpm = Join-Path $env:DEVECO_STUDIO_HOME 'tools\ohpm\bin\ohpm.bat'
+          $hvigorw = Join-Path $env:DEVECO_STUDIO_HOME 'tools\hvigor\bin\hvigorw.bat'
+          foreach ($p in @($sdkHome, $ohpm, $hvigorw)) {
+            if (-not (Test-Path $p)) {
+              Write-Error "Missing HarmonyOS tool path: $p (set repository variable DEVECO_STUDIO_HOME to override)"
+              exit 1
+            }
+          }
+          $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+          [System.IO.File]::AppendAllText($env:GITHUB_ENV, "DEVECO_SDK_HOME=$sdkHome`nOHPM_BIN=$ohpm`nHVIGORW_BIN=$hvigorw`n", $utf8NoBom)
+          node -v
+          & $ohpm -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install ohpm dependencies
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:OHPM_BIN install --all
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run local unit tests (HM-TEST / G-TEST)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:HVIGORW_BIN test --mode module -p module=entry@default -p product=default --no-daemon
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/assert-test-result.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Assemble unsigned HAP (HM-BUILD / G-BUILD)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:HVIGORW_BIN assembleHap --mode module -p product=default --no-daemon
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $hapPath = 'entry\build\default\outputs\default\entry-default-unsigned.hap'
+          if (-not (Test-Path $hapPath)) {
+            Write-Error "Expected HAP artifact not found: $hapPath"
+            exit 1
+          }
+          Get-Item $hapPath | Select-Object Name, Length, LastWriteTime
+
+      - name: Upload unit test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-result
+          path: entry/.test/default/intermediates/test/coverage_data/test_result.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload unsigned HAP artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: entry-default-unsigned-hap
+          path: entry/build/default/outputs/default/entry-default-unsigned.hap
+          if-no-files-found: error
+          retention-days: 14
