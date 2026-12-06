@@ -40,7 +40,8 @@
 | 规模 | `mobile/app` + `mobile/src` 非测试 TS/TSX 约 3242 个文件、约 38.2 万行；`app/` 55 个路由文件（含 15 个 `.web.tsx`） | 2026-12-01 本地统计 |
 | 服务端 | 不新建后端。手机连接已有 Orca 桌面 / Remote Orca Server 的运行时 RPC（直连默认端口 6768）或 Orca Relay；推送经 Orca 云网关 | `mobile/README.md`、`docs/site/content/docs/mobile.mdx` |
 | 当前鸿蒙工程 | DevEco 空模板：`com.example.ocraharmony`、targetSdk/compatibleSdk `26.0.0`、仅 `entry` 模块、`phone`、`Index.ets` 为 Hello World、无签名配置 | `AppScope/app.json5`、`build-profile.json5`、`entry/src/main/module.json5` |
-| 版本控制 | 本目录 2026-12-02 已 `git init`（分支 `main`），远端 `origin` 为 `https://github.com/lhmile489-design/ocra-harmony.git`，基线提交 `cecdf92` 已推送；`E:\WebApp\orca-main` 不是 Git 仓库；`harmony/spikes/` 在仓库之外 | 用户 2026-12-02 指示“推送到这个仓库” |
+| 版本控制 | 本目录 2026-12-02 已 `git init`（分支 `main`），远端 `origin` 为 `https://github.com/lhmile489-design/ocra-harmony.git`（私有仓库）；`E:\WebApp\orca-main` 不是 Git 仓库；`harmony/spikes/` 在仓库之外 | 用户 2026-12-02 指示“推送到这个仓库”；2026-12-06 确认私有 |
+| CI / CD | 已接入 GitHub Actions CI（[.github/workflows/ci.yml](.github/workflows/ci.yml)）：云端 `ubuntu-latest` 跑令牌与卫生检查 + 本机 Windows 自托管 Runner（标签 `harmonyos`）跑 `ohpm`、本地单测与未签名 HAP 构建（2026-12-06 Run `#47629998646` 通过）；CD 自动签名发布待 M6 接入 | 用户 2026-12-06 确认采用方案 A、先接 CI |
 
 详细背景见 [PRODUCT.md](PRODUCT.md) 与 [docs/技术设计.md](docs/技术设计.md)。
 
@@ -86,6 +87,7 @@
 | `docs/reviews/`（按需） | 独立审查报告 | 有独立报告才建 |
 | [docs/decisions.md](docs/decisions.md) | 重要取舍的背景与原因 | 有重要选择时 |
 | [docs/发布清单.md](docs/发布清单.md) | 签名、上架、回退与冒烟验证 | 基础工程阶段起准备 |
+| [.github/workflows/ci.yml](.github/workflows/ci.yml) | GitHub Actions CI 流水线（云端检查 + 自托管 Runner 构建/单测） | 改动门禁、资源、测试或构建命令时同步核对 |
 
 外部参照（只读）：
 
@@ -135,13 +137,21 @@
 - 配对码、设备令牌、服务器公钥、签名证书与密码不得写进文档、代码示例、日志或测试数据。
 - 文本使用 UTF-8 无 BOM；ArkTS 代码遵循项目已选定的风格与 `code-linter.json5`。
 
-## 8. 命令与验证
+## 8. 命令、CI/CD 与验证
 
 - 实际命令只在 [README.md](README.md) 第 6 节维护；未验证的命令明确标注。
 - 构建成功不能替代业务验收；截图不能替代真实连接、加密和持久化验证。
 - 质量门禁的标准与例外只在 [docs/技术设计.md](docs/技术设计.md) 第 10 节维护，不自行降阈值、跳测试、削弱断言或加屏蔽注释。
 - 行为代码默认测试先行；文档、配置、纯视觉和原型按计划说明适用验证。修 bug 先复现再修复，连续三次失败暂停并报告。
 - 每项完成、阻塞或切换会话前，把批准基线、任务状态、验证、亲测结论和下一任务放行状态写入当前 PLAN。
+
+### CI / CD 约束
+
+- **CI 阻断与不可弱化**：推送 `main` 或向 `main` 提 PR 必须通过 [.github/workflows/ci.yml](.github/workflows/ci.yml) 的全部 Job（`lint-and-hygiene` 与 `harmony-test-and-build`）。禁止用 `continue-on-error`、删除校验步骤或修改断言脚本绕过失败。
+- **CI 与本地门禁同源**：CI 命令必须与 [README.md](README.md) 第 6 节、[docs/技术设计.md](docs/技术设计.md) 第 10 节一致（特别是 `hvigorw test` 必须搭配 `node tools/assert-test-result.mjs` 判定通过；增改质量门禁须同步更新文档与工作流）。
+- **自托管 Runner 安全边界**：`harmony-test-and-build` 运行在私有仓库的 Windows 自托管 Runner（标签 `self-hosted, windows, harmonyos`）。Runner 注册 token、凭据与本机路径差异不得写入仓库；若仓库改为公开，必须先停用对外部 PR 自动调度自托管 Runner。
+- **CD 与自动发布红线（M6 接入时强制遵守）**：当前仅接入 CI（产物为未签名 `entry-default-unsigned.hap`），**未启用自动发布 CD**。后续接入 CD 时：① 签名证书（`.p12`/`.cer`/`.p7b`）与密码只存 GitHub Secrets，运行时解码到临时目录并在 `if: always()` 中清理，严禁入库或输出到日志；② 正式包分发/AGC 上架只允许通过受保护版本 Tag 或手动 `workflow_dispatch` + 人工审批触发，禁止普通 `push` 自动发布；③ 发布前须逐项核对 [docs/发布清单.md](docs/发布清单.md)。
+- **CI 不替代设备验收**：CI 仅覆盖设计令牌、多语言/编码卫生、本地单测与未签名 HAP 编译，不替代模拟器/真机安装、真实桌面或 Relay 联调、设计稿逐状态截图比对与用户亲测。
 
 ## 9. 交付格式
 
