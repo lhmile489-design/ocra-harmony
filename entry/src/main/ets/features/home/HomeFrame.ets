@@ -43,6 +43,7 @@ import { getPairingRuntime, PairingRuntime } from '../pairing/PairingRuntime';
 import { StoredHostProfile } from '../../core/store/HostProfile';
 import { HostConnectionSnapshot, HostConnectionState } from '../hosts/HostConnectionManager';
 import { displayHostEndpoint } from '../hosts/HostEndpoint';
+import { connectionPathLabel } from '../hosts/ConnectionPathLabel';
 import { removeHostWithIntent } from '../hosts/HostRemoval';
 import { HostEditContent } from '../hosts/HostEditPage';
 import { ProtocolBlockContent } from '../hosts/ProtocolBlockPage';
@@ -1070,7 +1071,15 @@ export struct HomeFrameContent {
 
   private menuHostEndpoint(): string {
     const host: StoredHostProfile | null = this.hostById(this.menuHostId);
-    return host === null ? '' : AppI18n.text('m3d_direct_lan', displayHostEndpoint(host.endpoint));
+    if (host === null) {
+      return '';
+    }
+    const endpoint: string = displayHostEndpoint(host.endpoint);
+    const snapshot = this.runtime === null ? null : this.runtime.connections.getSnapshot(host.id);
+    if (snapshot !== null && snapshot.path.length > 0) {
+      return `${connectionPathLabel(snapshot.path)} · ${endpoint}`;
+    }
+    return endpoint;
   }
 
   private removeHostName(): string {

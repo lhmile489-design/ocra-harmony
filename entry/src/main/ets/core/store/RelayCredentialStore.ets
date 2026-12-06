@@ -1038,6 +1038,10 @@ export class RelayCredentialStore {
     );
   }
 
+  readUpgradeToken(hostId: string): Promise<string | null> {
+    return this.secrets.readSecret(relayUpgradeAlias(hostId));
+  }
+
   async writeDirectUpgrade(upgrade: RelayDirectUpgrade, pendingToken: string): Promise<void> {
     await this.kv.putString(this.upgradeMetaKey(upgrade.hostId), serializeRelayDirectUpgrade(upgrade));
     try {

@@ -8,6 +8,7 @@ import { AppI18n } from '../../core/i18n/AppI18n';
 import { ConnectionLogEntry, ConnectionLogStore } from '../../core/diagnostics/ConnectionLogStore';
 import { StoredHostProfile } from '../../core/store/HostProfile';
 import { getPairingRuntime } from '../pairing/PairingRuntime';
+import { connectionPathLabel } from '../hosts/ConnectionPathLabel';
 
 @ComponentV2
 export struct ConnectionLogContent {
@@ -17,6 +18,7 @@ export struct ConnectionLogContent {
   @Local entries: ConnectionLogEntry[] = [];
   @Local loading: boolean = true;
   @Local status: string = '';
+  @Local selectedPath: string = '';
 
   aboutToAppear(): void {
     this.load();
@@ -29,9 +31,14 @@ export struct ConnectionLogContent {
       const hosts = await runtime.hosts.loadHosts();
       this.hosts = hosts === null ? [] : hosts;
       if (this.hosts.length > 0) {
-        this.status = this.statusText(this.hosts[0]);
+        const snapshot = runtime.connections.getSnapshot(this.hosts[0].id);
+        this.selectedPath = snapshot === null ? '' : snapshot.path;
+        this.status = this.selectedPath.length > 0
+          ? connectionPathLabel(this.selectedPath)
+          : AppI18n.text('connection_status_unknown');
         this.entries = await ConnectionLogStore.read(this.hosts[0].id);
       } else {
+        this.selectedPath = '';
         this.status = AppI18n.text('connection_no_hosts');
         this.entries = await ConnectionLogStore.read('app');
       }
@@ -41,20 +48,18 @@ export struct ConnectionLogContent {
     this.loading = false;
   }
 
-  private statusText(host: StoredHostProfile): string {
-    if (host.id.length === 0) {
-      return AppI18n.text('connection_no_hosts');
-    }
-    return AppI18n.text('connection_status_unknown');
-  }
-
   private async selectHost(): Promise<void> {
     if (this.hosts.length < 2) {
       return;
     }
     this.selectedIndex = (this.selectedIndex + 1) % this.hosts.length;
     this.entries = await ConnectionLogStore.read(this.hosts[this.selectedIndex].id);
-    this.status = this.statusText(this.hosts[this.selectedIndex]);
+    const runtime = await getPairingRuntime(getContext(this) as common.Context);
+    const snapshot = runtime.connections.getSnapshot(this.hosts[this.selectedIndex].id);
+    this.selectedPath = snapshot === null ? '' : snapshot.path;
+    this.status = this.selectedPath.length > 0
+      ? connectionPathLabel(this.selectedPath)
+      : AppI18n.text('connection_status_unknown');
   }
 
   private formatTime(ts: number): string {
@@ -65,8 +70,11 @@ export struct ConnectionLogContent {
   private report(): string {
     const lines: string[] = [];
     const hostName = this.hosts.length > 0 ? this.hosts[this.selectedIndex].name : 'app';
+    const hostLine = this.selectedPath.length > 0
+      ? `${hostName} (${connectionPathLabel(this.selectedPath)})`
+      : hostName;
     lines.push('Orca Harmony connection diagnostics');
-    lines.push(`Host: ${hostName}`);
+    lines.push(`Host: ${hostLine}`);
     lines.push(`Generated: ${new Date().toISOString()}`);
     lines.push('');
     if (this.entries.length === 0) {

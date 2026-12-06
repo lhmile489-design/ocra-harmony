@@ -4,6 +4,7 @@
  */
 import { RpcFrameKind, RpcResponse, parseRpcFrame } from '../transport/rpc-envelope';
 import { RpcRequestTracker } from '../transport/rpc-request-tracker';
+import { RpcClientContract } from '../transport/rpc-client-contract';
 import {
   RelayHelloInfo,
   RelayLink,
@@ -86,7 +87,7 @@ class ClientLinkEvents implements RelayLinkEvents {
   }
 }
 
-export class RelayRpcClient {
+export class RelayRpcClient implements RpcClientContract {
   private options: RelayRpcClientOptions;
   private link: RelayLink;
   private tracker: RpcRequestTracker;
@@ -114,6 +115,10 @@ export class RelayRpcClient {
 
   getState(): RelayClientState {
     return this.state;
+  }
+
+  isConnected(): boolean {
+    return this.state === RelayClientState.CONNECTED;
   }
 
   getHello(): RelayHelloInfo | null {

@@ -34,6 +34,7 @@ import {
   RelayPairingConnectorFactory
 } from './PairingService';
 import { HostConnectionManager } from '../hosts/HostConnectionManager';
+import { RelayMaintenanceService } from '../hosts/RelayMaintenance';
 import { retryPendingHostCleanups } from '../hosts/HostRemoval';
 import { WorktreeStore } from '../worktrees/WorktreeStore';
 
@@ -142,7 +143,11 @@ async function createRuntime(context: common.Context): Promise<PairingRuntime> {
     relayConnectorFactory,
     new SecurePairingRandomSource()
   );
-  const connections = new HostConnectionManager(hosts, tokens, latchGate);
+  const relayMaintenance = new RelayMaintenanceService(
+    relay, hosts, tokenGenerator, new SecurePairingRandomSource(), (): number => Date.now());
+  const connections = new HostConnectionManager(
+    hosts, tokens, latchGate, (): number => Date.now(),
+    relay, relaySocketFactory, relayCryptoFactory, relayHttp, relayMaintenance);
   connections.startNetworkMonitoring(context);
   const worktrees = new WorktreeStore(connections);
   await hosts.ensureSchemaVersion();

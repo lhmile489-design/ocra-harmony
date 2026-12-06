@@ -1271,6 +1271,18 @@
     {
       "name": "about_tagline",
       "value": "Open-source agent IDE for 100x builders"
+    },
+    {
+      "name": "connection_path_relay",
+      "value": "Orca Relay"
+    },
+    {
+      "name": "connection_path_direct_lan",
+      "value": "Direct · LAN"
+    },
+    {
+      "name": "connection_path_direct_tailscale",
+      "value": "Direct · Tailscale"
     }
   ]
 }

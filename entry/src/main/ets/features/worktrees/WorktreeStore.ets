@@ -2,7 +2,7 @@
  * 跨主机工作区/agent 数据（M1-06）。
  * worktree.ps 全量读取 + 3s 轮询兜底；事件流订阅留后续，契约允许无事件宿主轮询。
  */
-import { DirectRpcClient } from '../../core/transport/direct-rpc-client';
+import { LogicalRpcClient } from '../../core/transport/logical-rpc-client';
 import { RpcResponse } from '../../core/transport/rpc-envelope';
 import { StoredHostProfile } from '../../core/store/HostProfile';
 import { HostConnectionManager } from '../hosts/HostConnectionManager';
@@ -161,7 +161,7 @@ export class WorktreeStore {
   }
 
   async activate(hostId: string, worktreeId: string): Promise<boolean> {
-    const client: DirectRpcClient | null = this.connections.getClient(hostId);
+    const client: LogicalRpcClient | null = this.connections.getClient(hostId);
     if (client === null) {
       return false;
     }
@@ -187,7 +187,7 @@ export class WorktreeStore {
     this.refreshing = true;
     for (let i = 0; i < this.hosts.length; i++) {
       const host: StoredHostProfile = this.hosts[i];
-      const client: DirectRpcClient | null = this.connections.getClient(host.id);
+      const client: LogicalRpcClient | null = this.connections.getClient(host.id);
       if (client === null) {
         continue;
       }

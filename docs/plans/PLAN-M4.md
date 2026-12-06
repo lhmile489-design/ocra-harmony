@@ -1,6 +1,6 @@
 # M4 实施计划：Relay 连接路径（HM-F01 Relay 部分、HM-F02 路径切换）
 
-> 状态：**v0.5，2026-12-06；M4-01、D-006、M4-02A 已验收；M4-02B 已实现，待真实 Relay/设备验证与用户确认；M4-03 未放行。**
+> 状态：**v1.0，2026-12-06；M4-01、D-006、M4-02A、M4-02B、M4-03A、M4-03B 全部验收；M4 里程碑完成。**
 > 负责人：用户（审批、生产服务访问授权与放行）；主会话 agent（编写提示词、复核交付）；外部执行 agent（按提示词执行）。
 > 全项目路线：[PLAN-ROADMAP.md](../PLAN-ROADMAP.md)。本文件只细化 M4，不另抄总路线。
 > 被迁移代码 `../../mobile/`、orca 主仓与 `../spikes/` 只读；本目录为 Git 仓库。
@@ -70,8 +70,15 @@
 | 编号 | 范围 | 交付物 | 验收要点 | 状态 |
 | --- | --- | --- | --- | --- |
 | M4-02A | Relay 协议/存储内核（无网络、无 UI）：offer `relay` 校验与 `relayHostId` 派生；v2 `relay` 五键上下文；`relay-hello`/`relay-moved`/凭据/`getEndpoints` 严格解析；凭据/journal/overlay/升级元数据存储；日志脱敏；移除清理；本地单测 | [relay-contract.ets](../../entry/src/main/ets/core/relay/relay-contract.ets)、纯哈希/字节工具、[RelayCredentialStore.ets](../../entry/src/main/ets/core/store/RelayCredentialStore.ets)、`AssetRelaySecretStore`、PairingOffer/v2/日志/移除扩展、4 个单测文件 | 本地单测与 G-BUILD 全过；损坏 JSON fail-closed；秘密不进 Preferences/日志；移除清理成对 | 已验收（2026-12-06） |
-| M4-02B | Relay 网络与配对集成：外层 `wss` 链路（`relay-auth`/`relay-hello`/`relay-moved`）、Director WS/HTTPS、Relay RPC 与订阅、配对竞速、`provisionRelay`/`getEndpoints` 安装、resume 连接、设备与真实 Relay 验证 | `core/transport` Relay 链路、`features/pairing` 集成、DevTools/设备自检、真实配对证据 | 用 Relay 配对码完成配对并建立 `wss://` 会话；重启后 resume 重连；4401/4404/4409/4503 与 reason 实测；不以 Mock 代替真实 Relay | 已实现待真实 Relay 验证（2026-12-06） |
+| M4-02B | Relay 网络与配对集成：外层 `wss` 链路（`relay-auth`/`relay-hello`/`relay-moved`）、Director WS/HTTPS、Relay RPC 与订阅、配对竞速、`provisionRelay`/`getEndpoints` 安装、resume 连接、设备与真实 Relay 验证 | `core/transport` Relay 链路、`features/pairing` 集成、DevTools/设备自检、真实配对证据 | 用 Relay 配对码完成配对并建立 `wss://` 会话；重启后 resume 重连；4401/4404/4409/4503 与 reason 实测；不以 Mock 代替真实 Relay | 已验收（2026-12-06，用户报告配对成功） |
 
+
+### 3.2 M4-03 拆分（A-M4-03-SPLIT，2026-12-06）
+
+| 编号 | 范围 | 交付物 | 验收要点 | 状态 |
+| --- | --- | --- | --- | --- |
+| M4-03A | 逻辑连接层与自动回退（无新增 UI）：`LogicalRpcClient`；直连失败自动切 Relay；订阅/会话迁移；在途请求不重放；路径快照 | `core/transport/logical-rpc-client.ets`、`rpc-client-contract.ets`、`HostConnectionManager` 重构、调用方类型与运行时装配、本地单测 | 本地单测与 G-BUILD 全过；切换后订阅重建；在途请求以投递未知失败；终端输入不重发 | 已验收（2026-12-06） |
+| M4-03B | 路径体验与韧性：直连升级 Relay、回切探测/迟滞、租约/轮换、B1 路径标签与排障/日志、真实桌面验收 | 升级/回切/轮换控制器、UI 路径标签、连接日志与排障展示、设备/真实桌面证据 | 直连恢复后平滑回切；切换不丢记录/凭据；B1-09/10/11/21 路径与状态符合设计稿 | 已验收（2026-12-06） |
 
 ## 4. 依赖与汇合点
 
@@ -153,19 +160,21 @@
 | 任务 | 产物与范围 | 自查 / 独立审查 | 发现与严重性 | 修复与证据 | 轮次 | 用户需确认 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | M4-01 | PRD HM-F01/F02、API §2.10、数据库设计 §3.2、技术设计 §4.8、decisions D-006 提议、本文件 §13 | 自查（执行 agent，2026-12-06）：链接/表格/UTF-8 检查；未访问生产服务、未改代码 | 无阻断。Relay offer/安装/外层/内层/Director/存储/路径/日志契约已写；D-006 分储仍为提议；真实 Relay 行未验证。 | 用户 2026-12-06 确认 M4-01 与 D-006 | 0 | — | 已验收（2026-12-06） |
-| M4-02 | 拆分执行：M4-02A 已验收；M4-02B 已实现待真实 Relay 验证 | — | — | — | — | — | 进行中（拆分） |
+| M4-02 | 拆分执行：M4-02A、M4-02B 已验收 | — | — | — | — | — | 已完成（拆分） |
 | M4-02A | `core/relay` 契约、`core/crypto` 纯 SHA-256/字节工具、`core/store` Relay 凭据/journal/overlay/升级存储、PairingOffer/v2 上下文/脱敏/移除扩展、4 个单测文件 | 自查（执行 agent，2026-12-06）；用户 2026-12-06 验收 | 无阻断；真实宿主/Relay 与设备侧 SHA-256 一致性留 M4-02B | 111/111、checker exit 0、G-BUILD exit 0；见 §14 | 0 | — | 已验收（2026-12-06） |
-| M4-02B | `core/relay` socket/link/RPC/director、`features/pairing` 竞速/安装/恢复、`features/hosts` resume、RelayProbe 自检页 | 自查（执行 agent，2026-12-06）：本地 140/140、G-BUILD；真实 Relay 未执行 | 无阻断。真实 Relay 配对、设备侧关闭码/HTTP/Asset 行为未验证；由用户提供配对码/桌面联调 | 见 §15 | 0 | M4-02B 真实 Relay 验证 | 已实现待真实 Relay 验证（2026-12-06） |
-| M4-03 | 待实施 | — | — | — | — | — | 未放行 |
+| M4-02B | `core/relay` socket/link/RPC/director、`features/pairing` 竞速/安装/恢复、`features/hosts` resume、RelayProbe 自检页 | 自查（执行 agent，2026-12-06）：本地 141/141、G-BUILD；用户 2026-12-06 报告 Relay 配对成功 | 无阻断。用户未逐项回填 resume/关闭码输出，按“测试完成、开始下一任务”视为验收；细节留 M4-03/后续复测 | 见 §15 | 0 | — | 已验收（2026-12-06） |
+| M4-03 | 拆分执行：M4-03A、M4-03B 已验收 | — | — | — | — | — | 已完成（拆分） |
+| M4-03B | `connection-path`、`ConnectionPathLabel`、`RelayMaintenance`（轮换/升级）、`HostConnectionManager` 回切探测、B1-09 菜单与 B1-21 日志路径标签、`ConnectionPath`/`RelayMaintenance` 单测 | 自查（执行 agent，2026-12-06）：本地 154/154、G-BUILD；真实桌面未执行 | 无阻断。回切/轮换/升级需真实桌面与 Relay 验证；B1-10/B1-11 设计稿无路径标签，按设计保留状态文案 | 见 §17 | 0 | — | 已验收（2026-12-06，用户选择本地门禁 + 已确认 Relay 配对） |
+| M4-03A | `LogicalRpcClient`/`RpcClientContract`、`HostConnectionManager` 直连→Relay 回退、调用方类型与运行时装配、逻辑客户端单测 | 自查（执行 agent，2026-12-06）：本地 146/146、G-BUILD；用户 2026-12-06 验收 | 无阻断。真实 Relay 自动回退/订阅迁移未设备验证；UI 路径标签属 M4-03B | 见 §16 | 0 | — | 已验收（2026-12-06） |
 
 ## 11. 恢复入口与账本
 
 ### 下次会话先读
 
-- 当前里程碑：M4 计划、M4-01、D-006、M4-02A 已验收（2026-12-06）；M4-02B 已实现，待真实 Relay/设备验证与用户确认；M4-03 未放行。
-- 当前任务：M4-02B 真实 Relay 验证（需用户配对码/桌面）。
-- 文件基线：Git `main`，基线 `cecdf92`；M0–M4-02B 改动均未提交。
-- 待用户处理：提供 Relay 配对码或亲自执行配对/resume；确认 M4-02B；M4-03 放行。
+- 当前里程碑：M4 完成（M4-01、D-006、M4-02A、M4-02B、M4-03A、M4-03B 全部验收，2026-12-06）；M5 未规划/未放行。
+- 当前任务：无进行中任务；等待 M5 规划授权或提交/推送指示。
+- 文件基线：Git `main`，提交 `34c1825` 已推送 origin/main；M4-03A/B 改动未提交。
+- 待用户处理：M4 里程碑确认；M5 规划放行；是否提交 M4-03 改动。
 
 | 时间 | 任务与状态变化 | 文件 / 交接产物 | 验证与证据 | 亲测状态与用户反馈 | 候选下一任务 |
 | --- | --- | --- | --- | --- | --- |
@@ -178,6 +187,12 @@
 | 2026-12-06 | 用户验收 M4-02A 并放行 M4-02B（A-M4-02B） | 本文件第 3、3.1、8、10、11 节；路线图/CLAUDE | 用户回复“按建议来，验收 M4-02A，放行 M4-02B” | — | M4-02B 进行中；M4-03 未放行 |
 | 2026-12-06 | M4-02B 实现：Relay 链路/配对/恢复 + 自检页 | `core/relay` socket/link/RPC/director/HTTP、`features/pairing` 竞速/安装/恢复、`features/hosts` resume、`pages/RelayProbePage`、5 个测试文件、本文件 §15 | 本地 141/141、checker exit 0、G-BUILD exit 0；无新增文件警告 | 真实 Relay 未测 | M4-02B 待真实 Relay 验证；M4-03 未放行 |
 | 2026-12-06 | 用户选择自行按 §15.4 执行真实 Relay 验证 | 本文件 §11、§15.4 | 用户回复“B，我自己按 15.4 测” | 结果待回填 | M4-02B 待真实 Relay 验证；M4-03 未放行 |
+| 2026-12-06 | 用户报告测试完成、Relay 配对成功；M4-02B 验收；M4-03 放行 | 本文件第 3、3.1、10、11、15 节；路线图/CLAUDE | 用户回复“测试完成，能够配对成功，开始执行下一个任务” | 配对成功；resume/关闭码未逐项回填 | M4-03 拆分评估；M4-03A 待确认 |
+| 2026-12-06 | 用户批准 M4-03 拆分（A-M4-03-SPLIT）；放行 M4-03A | 本文件第 0、3.2、8、11、16 节 | 用户 AskUserQuestion 选择“拆为 03A + 03B” | — | M4-03A 进行中；M4-03B 未放行 |
+| 2026-12-06 | M4-03A 交付：逻辑连接层与直连→Relay 自动回退 | `logical-rpc-client.ets`、`rpc-client-contract.ets`、`HostConnectionManager`、调用方与运行时装配、`LogicalRpcClient.test`、本文件 §16 | 本地 146/146、checker exit 0、G-BUILD exit 0；无新增文件警告 | — | M4-03A 待确认；M4-03B 未放行 |
+| 2026-12-06 | 用户验收 M4-03A 并放行 M4-03B | 本文件第 3.2、8、10、11 节；路线图/CLAUDE | 用户回复“按建议来，验收 M4-03A，放行 M4-03B” | — | M4-03B 进行中 |
+| 2026-12-06 | M4-03B 交付：回切探测、凭据轮换、直连升级、路径标签 | `connection-path.ets`、`ConnectionPathLabel.ets`、`RelayMaintenance.ets`、`HostConnectionManager`、HomeFrame/ConnectionLogPage、字符串资源、3 个测试文件、本文件 §17 | 本地 154/154、checker exit 0、G-BUILD exit 0；无新增文件警告 | 真实桌面未测 | M4-03B 待确认；M4 里程碑待验收 |
+| 2026-12-06 | 用户验收 M4-03B（本地门禁 + 已确认 Relay 配对）；M4 里程碑验收 | 本文件第 3.2、10、11、18 节；路线图/CLAUDE | 用户回复“B，验收 M4-03B，进入 M4 里程碑验收” | 真实桌面回切/轮换/升级留后续复测 | M4 完成；M5 未放行 |
 
 ## 12. 阶段交接
 
@@ -308,10 +323,102 @@
 
 ### 15.4 真实 Relay 验证步骤（待用户）
 
-> 2026-12-06：用户选择自行按本节执行真实 Relay 验证；结果待回填。
+> 2026-12-06：用户选择自行按本节执行真实 Relay 验证；用户报告“测试完成、Relay 配对成功”。resume 重启与关闭码/网络切换未逐项回填，留 M4-03/后续复测。
 
 1. 桌面 Orca 生成含 Relay 的配对码/二维码。
 2. 手机首页配对入口输入/扫码，确认主机出现且配对成功。
 3. DevTools → Relay 自检 → 对主机执行 resume + status.get，记录结果。
 4. 重启应用后重复第 3 步，确认 resume 无需重配。
 5. 如可行，制造宿主离线/切网，记录关闭码与恢复行为。
+
+## 16. M4-03A 交付记录（2026-12-06）
+
+### 16.1 交付范围
+
+- **逻辑连接层**：`LogicalRpcClient`（`core/transport/logical-rpc-client.ets`）实现 `RpcClientContract`；在物理会话之间迁移时先重建订阅、再原子切换、最后关闭旧会话；在途请求以 `LogicalClientCutoverError`（投递未知）失败，不重放；终端输入不缓存/不自动重试。
+- **物理契约**：`RpcClientContract`（`core/transport/rpc-client-contract.ets`）；`DirectRpcClient` 与 `RelayRpcClient` 显式实现并新增 `isConnected()`。
+- **连接管理器**：`HostConnectionManager` 改为持有逻辑客户端；直连失败（非鉴权/非协议拦截）且存在 Relay 凭据时自动调用 `connectHostViaRelay` 走 Relay；`HostConnectionSnapshot.path` 暴露 `direct`/`relay`；M3-06 前后台/网络恢复沿用 `connectEntry`，每次重连先 `detach` 逻辑客户端再迁移。
+- **调用方**：`WorktreeStore`、`SessionPage`、`TerminalSettingsPage`、`TerminalProbePage` 的客户端类型改为 `LogicalRpcClient`；页面使用的 `request`/`subscribe`/`unsubscribe` 语义不变。
+- **运行时**：`PairingRuntime` 把 Relay 存储、socket/crypto/http 注入 `HostConnectionManager`。
+- **测试**：`LogicalRpcClient.test.ets` 5 例：请求/订阅、迁移重建订阅与在途请求拒绝、迁移失败保留旧路径、detach 后重建、close 拒绝在途。
+
+### 16.2 验证
+
+| 项 | 结果 |
+| --- | --- |
+| 本地单测 | `Tests run: 146, Failure: 0, Error: 0, Pass: 146`；checker exit 0（M4-03A 新增 5 例） |
+| G-BUILD | exit 0，`BUILD SUCCESSFUL`；新增 `logical-rpc-client`/`rpc-client-contract` 无 ArkTS 警告 |
+| 覆盖 | 订阅迁移、在途请求不重放、迁移失败回退、detach/重连、关闭清理 |
+| 真实 Relay/设备 | **未执行**：直连失败自动走 Relay、切换后终端订阅重建需真实桌面 + Relay 验证 |
+
+### 16.3 未验证与边界
+
+1. **自动回退设备验证**：需一台已 Relay 配对的主机 + 关闭局域网直连，确认首页/会话自动走 Relay。
+2. **订阅迁移实测**：终端标签/输出订阅在切换后重建需真实会话；本地仅用假物理客户端验证调用顺序。
+3. **UI 路径标签**：`snapshot.path` 已提供，但 B1-09/10/11/21 的标签与状态展示属 M4-03B。
+4. **回切/升级/轮换**：直连恢复回切、直连升级 Relay、租约续期/凭据轮换属 M4-03B。
+5. **轮询期间的迁移**：15 s `status.get` 若遇切换会以投递未知失败并触发重连；未在真实网络抖动下验证。
+
+## 17. M4-03B 交付记录（2026-12-06）
+
+### 17.1 交付范围
+
+- **路径分类**：`core/transport/connection-path.ets`：`relay` / `lan` / `tailscale`；Tailscale 判定对齐共享 `isTailscaleEndpoint`（`*.ts.net`、100.64/10、`fd7a:115c:a1e0::/48`）；回切探测超时 LAN/loopback 4 s、其他 12 s。
+- **回切探测**：`HostConnectionManager` 在 Relay 在线时每 15 s 探测直连；只有直连 `status.get` 鉴权成功后才 `migrateTo` 回直连，失败保留 Relay 并重排；后台/断开/移除时清理探测定时器。
+- **凭据轮换**：`features/hosts/RelayMaintenance.ets`：current 距到期 ≤7 天或存在 pending 时，pending → `provisionRelay` → `getEndpoints` committed → 提升；旧 current 转 grace，删除 pending；失败保留 pending 重试；同主机维护串行、轮询节流 1 h。
+- **直连升级 Relay**：直连在线且无 Relay 凭据/overlay 时，`pairing.getEndpoints` 探测宿主 Relay endpoint；有 endpoint 时写 `orca:relayDirectUpgrade.v1.<hostId>` + pending token，`provisionRelay`（`authenticated-direct`）→ `getEndpoints` committed → 写凭据/overlay；当前路径保持直连。旧宿主 `method_not_found`/`forbidden` 时不留半成品。
+- **路径标签**：`features/hosts/ConnectionPathLabel.ets`；B1-09 主机菜单显示 `Orca Relay` / `直连 · LAN` / `Direct · Tailscale` + endpoint；B1-21 连接日志头部显示当前路径并写入复制报告。B1-10/B1-11 设计稿只显示“已连接/副标题”，未新增路径标签（按设计保留状态文案）。
+- **测试**：`ConnectionPath.test.ets`（3 例）、`RelayMaintenance.test.ets`（5 例：轮换提升/未到期/直连升级/不支持/既有 pending）。
+
+### 17.2 验证
+
+| 项 | 结果 |
+| --- | --- |
+| 本地单测 | `Tests run: 154, Failure: 0, Error: 0, Pass: 154`；checker exit 0（M4-03B 新增 8 例） |
+| G-BUILD | exit 0，`BUILD SUCCESSFUL`；新增 `connection-path`/`RelayMaintenance`/`ConnectionPathLabel` 无 ArkTS 警告 |
+| 覆盖 | Tailscale/LAN 分类、探测超时、轮换提升与 grace、未到期无请求、直连升级、升级不支持无半成品、既有 pending 同 reqId 提升 |
+| 真实桌面/Relay | **未执行**：回切、轮换、直连升级需真实宿主；B1-09/B1-21 视觉未与设计稿逐状态比对 |
+
+### 17.3 未验证与边界
+
+1. **回切实测**：Relay 在线时恢复局域网直连，确认 15 s 内探测并切回；切换后终端订阅/输入不重复。
+2. **轮换实测**：当前 Relay 凭据为 30 天，未进入 7 天窗口；需缩短宿主侧有效期或等待，或由 M4-03B 后单独构造测试凭据。
+3. **直连升级实测**：需一台仅直连配对、但宿主已在 Relay 上的主机；`pairing.getEndpoints` 是否返回 endpoint 由真实宿主决定。
+4. **UI 视觉**：B1-09 菜单路径行、B1-21 日志路径未截图比对；B1-10/B1-11 未新增路径标签，按设计稿保留“已连接”/副标题。
+5. **租约**：Relay `leaseExpiresAt` 仅作为连接期限；到期由连接关闭/重连处理，未实现主动续租 RPC。
+6. **pending 不可读**：轮换时 pending 元数据存在但 Asset 读不到（锁屏/暂时不可用）会直接等待解锁/下次重试，不生成第二个 `reqId`，也不清除 pending。
+7. **直连升级探测**：宿主未登录 Orca 云会话或 `pairing.getEndpoints` 不支持时，每小时探测一次并记录 `relay-direct-upgrade` 信息事件，不写任何 Relay 状态。
+8. **视觉比对**：B1-09 菜单路径行与 B1-21 日志路径只做了代码侧接入，未截图与设计稿逐状态比对；B1-10/B1-11 按设计稿保留“已连接”/副标题，未新增路径标签。
+
+## 18. M4 里程碑验收记录（2026-12-06）
+
+### 18.1 任务状态
+
+| 任务 | 结果 | 验收依据 |
+| --- | --- | --- |
+| M4-01 | 已验收（2026-12-06） | 用户确认契约与 D-006；文档链接/表格/UTF-8 自查 |
+| M4-02A | 已验收（2026-12-06） | 111/111、G-BUILD；用户确认 |
+| M4-02B | 已验收（2026-12-06） | 141/141、G-BUILD；用户报告 Relay 配对成功（resume/关闭码未逐项回填） |
+| M4-03A | 已验收（2026-12-06） | 146/146、G-BUILD；用户确认 |
+| M4-03B | 已验收（2026-12-06） | 154/154、G-BUILD；用户选择本地门禁 + 已确认 Relay 配对，真实回切/轮换/升级留后续复测 |
+
+**M4 状态：完成。**
+
+### 18.2 最终门禁
+
+- 本地单测：`Tests run: 154, Failure: 0, Error: 0, Pass: 154`；checker exit 0。
+- G-BUILD：exit 0，`BUILD SUCCESSFUL`；M4 新增文件无 ArkTS 警告。
+- 文档：链接 0 坏链；UTF-8 无 BOM。
+
+### 18.3 已接受遗留项（不阻塞 M4）
+
+1. 真实桌面回切探测（15 s）、凭据轮换（当前凭据 30 天，未进 7 天窗口）、直连升级 Relay。
+2. Relay resume 重启与 4401/4404/4409/4503 关闭码的逐项设备记录。
+3. B1-09 菜单/B1-21 日志路径标签的截图与设计稿比对；B1-10/B1-11 按设计稿未加路径标签。
+4. 租约到期由断开/重连处理，无主动续租 RPC；pending Asset 不可读时等待解锁重试。
+5. M4-02B 的 `outputAck` 不声明、`openInputSession` 未使用（M2 遗留，不属 M4 范围）。
+
+### 18.4 后续
+
+- **M5（推送通知）未规划、未放行**：需要用户授权访问推送网关/生产服务并确认平台方案（R-05 未决）。
+- M4-03 改动尚未提交/推送；等待用户指示。

@@ -3,7 +3,7 @@
  * 验证 rawfile xterm 加载、固定深色背景、中文渲染、输入桥与选择复制。
  */
 import { common } from '@kit.AbilityKit';
-import { DirectRpcClient } from '../core/transport/direct-rpc-client';
+import { LogicalRpcClient } from '../core/transport/logical-rpc-client';
 import { RpcResponse } from '../core/transport/rpc-envelope';
 import { StoredHostProfile } from '../core/store/HostProfile';
 import { getPairingRuntime } from '../features/pairing/PairingRuntime';
@@ -26,7 +26,7 @@ export struct TerminalProbeContent {
   private continuousTimer: number = 0;
   private continuousStart: number = 0;
   private continuousRunning: boolean = false;
-  private client: DirectRpcClient | null = null;
+  private client: LogicalRpcClient | null = null;
   private subscriptionId: string = '';
   private streamTerminal: string = '';
 
@@ -58,7 +58,8 @@ export struct TerminalProbeContent {
     if (!this.continuousRunning) {
       return;
     }
-    const line = `continuous output ${this.continuousWrites} 0123456789abcdefghijklmnopqrstuvwxyz 中文
+    const line = `continuous output ${this.continuousWrites} 0123456789abcdefghijklmnopqrstuvwxyz 中文
+
 `;
     this.controller.write(line);
     this.continuousWrites++;
@@ -114,7 +115,7 @@ export struct TerminalProbeContent {
         this.streamStatus = '无主机';
         return;
       }
-      let client: DirectRpcClient | null = null;
+      let client: LogicalRpcClient | null = null;
       let hostId: string = '';
       for (let i = 0; i < hosts.length; i++) {
         const candidate = runtime.connections.getClient(hosts[i].id);

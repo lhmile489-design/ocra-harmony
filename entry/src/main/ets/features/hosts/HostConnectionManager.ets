@@ -1,7 +1,8 @@
 /**
- * 主机连接管理器（M1-05）。
+ * 主机连接管理器（M1-05；M4-03A 逻辑连接层与直连→Relay 回退）。
  * 启动自动连接最近 3 台（lastConnected 降序）；失败按指数退避重连；
  * 鉴权失败停止重试；协议不兼容进入 PROTOCOL_BLOCKED 并保留连接（F16）。
+ * 直连不可达且存在 Relay 凭据时自动改走 Relay；逻辑客户端在路径切换时重建订阅、不重放在途请求。
  */
 import {
   AuthRejectedError,
@@ -9,11 +10,26 @@ import {
   DirectRpcClientOptions
 } from '../../core/transport/direct-rpc-client';
 import { LatchGate } from '../../core/transport/handshake-policy';
+import { RpcClientContract } from '../../core/transport/rpc-client-contract';
 import { RpcResponse } from '../../core/transport/rpc-envelope';
+import { LogicalPath, LogicalRpcClient } from '../../core/transport/logical-rpc-client';
+import {
+  ConnectionPath,
+  directPathForEndpoint,
+  directProbeTimeoutMs
+} from '../../core/transport/connection-path';
 import { DeviceTokenStore } from '../../core/store/DeviceTokenStore';
 import { HostCatalogStore } from '../../core/store/HostCatalogStore';
 import { StoredHostProfile } from '../../core/store/HostProfile';
+import { RelayCredentialState, RelayCredentialStore } from '../../core/store/RelayCredentialStore';
 import { ConnectionLogStore } from '../../core/diagnostics/ConnectionLogStore';
+import { RelayHandshakeCryptoFactory, RelayOuterError } from '../../core/relay/relay-link';
+import { RelayHttpClient } from '../../core/relay/relay-director';
+import { RelayCredentialMismatchError } from '../../core/relay/relay-rpc-client';
+import { RelayCloseKind } from '../../core/relay/relay-contract';
+import { RelaySocketFactory } from '../../core/relay/relay-socket';
+import { RelayHostConnectionArgs, connectHostViaRelay } from './RelayHostConnection';
+import { RelayMaintenanceService } from './RelayMaintenance';
 import { connection } from '@kit.NetworkKit';
 import { common } from '@kit.AbilityKit';
 import {
@@ -35,6 +51,7 @@ export enum HostConnectionState {
 export class HostConnectionSnapshot {
   hostId: string = '';
   state: HostConnectionState = HostConnectionState.OFFLINE;
+  path: string = '';
   appVersion?: string;
   machineName?: string;
   hostPlatform?: string;
@@ -45,13 +62,16 @@ export class HostConnectionSnapshot {
 
 class HostConnectionEntry {
   host: StoredHostProfile;
-  client: DirectRpcClient | null = null;
+  client: LogicalRpcClient | null = null;
   state: HostConnectionState = HostConnectionState.OFFLINE;
   snapshot: HostConnectionSnapshot = new HostConnectionSnapshot();
   generation: number = 0;
   retryCount: number = 0;
   retryTimer: number = 0;
   pollTimer: number = 0;
+  directProbeTimer: number = 0;
+  probeInFlight: boolean = false;
+  relaySince: number = 0;
   manualDisconnect: boolean = false;
 
   constructor(host: StoredHostProfile) {
@@ -60,17 +80,29 @@ class HostConnectionEntry {
   }
 }
 
+class PhysicalConnection {
+  client: RpcClientContract | null = null;
+  path: string = '';
+  status: HostStatusInfo | null = null;
+}
+
 export type HostConnectionListener = () => void;
 
 const AUTO_CONNECT_LIMIT: number = 3;
 const POLL_INTERVAL_MS: number = 15_000;
 const STATUS_TIMEOUT_MS: number = 5_000;
+const DIRECT_RETURN_PROBE_INTERVAL_MS: number = 15_000;
 
 export class HostConnectionManager {
   private hostsStore: HostCatalogStore;
   private tokens: DeviceTokenStore;
   private latch: LatchGate;
   private now: () => number;
+  private relayStore: RelayCredentialStore | null;
+  private relaySocketFactory: RelaySocketFactory | null;
+  private relayCryptoFactory: RelayHandshakeCryptoFactory | null;
+  private relayHttp: RelayHttpClient | null;
+  private relayMaintenance: RelayMaintenanceService | null;
   private entries: Map<string, HostConnectionEntry> = new Map<string, HostConnectionEntry>();
   private listeners: HostConnectionListener[] = [];
   private netConnection: connection.NetConnection | null = null;
@@ -80,12 +112,22 @@ export class HostConnectionManager {
     hostsStore: HostCatalogStore,
     tokens: DeviceTokenStore,
     latch: LatchGate,
-    now: () => number = (): number => Date.now()
+    now: () => number = (): number => Date.now(),
+    relayStore: RelayCredentialStore | null = null,
+    relaySocketFactory: RelaySocketFactory | null = null,
+    relayCryptoFactory: RelayHandshakeCryptoFactory | null = null,
+    relayHttp: RelayHttpClient | null = null,
+    relayMaintenance: RelayMaintenanceService | null = null
   ) {
     this.hostsStore = hostsStore;
     this.tokens = tokens;
     this.latch = latch;
     this.now = now;
+    this.relayStore = relayStore;
+    this.relaySocketFactory = relaySocketFactory;
+    this.relayCryptoFactory = relayCryptoFactory;
+    this.relayHttp = relayHttp;
+    this.relayMaintenance = relayMaintenance;
   }
 
   subscribe(listener: HostConnectionListener): void {
@@ -131,7 +173,7 @@ export class HostConnectionManager {
     this.notify();
   }
 
-  getClient(hostId: string): DirectRpcClient | null {
+  getClient(hostId: string): LogicalRpcClient | null {
     const entry: HostConnectionEntry | undefined = this.entries.get(hostId);
     if (entry === undefined || entry.state !== HostConnectionState.ONLINE) {
       return null;
@@ -170,10 +212,11 @@ export class HostConnectionManager {
     entry.manualDisconnect = true;
     entry.generation += 1;
     this.clearTimers(entry);
-    this.closeClient(entry);
+    this.closeLogical(entry);
     entry.state = HostConnectionState.OFFLINE;
     entry.snapshot.lastError = '';
     entry.snapshot.blockKind = '';
+    entry.snapshot.path = '';
     this.applySnapshot(entry);
     this.notify();
   }
@@ -185,7 +228,7 @@ export class HostConnectionManager {
     }
     entry.generation += 1;
     this.clearTimers(entry);
-    this.closeClient(entry);
+    this.closeLogical(entry);
     this.entries.delete(hostId);
     this.notify();
   }
@@ -234,6 +277,9 @@ export class HostConnectionManager {
   /** M3-06：后台不保活；只记录事件，释放由系统决定。 */
   onAppBackground(): void {
     ConnectionLogStore.record('app', 'info', 'App went to background', '', 'app-backgrounded');
+    this.entries.forEach((entry: HostConnectionEntry): void => {
+      this.clearDirectProbe(entry);
+    });
   }
 
   private scheduleNetworkRecovery(): void {
@@ -268,11 +314,15 @@ export class HostConnectionManager {
     entry.generation += 1;
     const generation: number = entry.generation;
     this.clearTimers(entry);
-    this.closeClient(entry);
+    entry.relaySince = 0;
+    if (entry.client !== null) {
+      entry.client.detach('reconnecting');
+    }
     entry.state = HostConnectionState.CONNECTING;
     ConnectionLogStore.record(entry.host.id, 'info', 'Connecting', entry.host.endpoint, 'connect-started');
     entry.snapshot.lastError = '';
     entry.snapshot.blockKind = '';
+    entry.snapshot.path = '';
     this.applySnapshot(entry);
     this.notify();
 
@@ -305,91 +355,308 @@ export class HostConnectionManager {
       return;
     }
 
+    let physical: PhysicalConnection | null = null;
+    let directAuthFailed: boolean = false;
+    try {
+      physical = await this.connectDirect(entry, token);
+    } catch (error) {
+      if (error instanceof AuthRejectedError) {
+        directAuthFailed = true;
+      }
+    }
+    if (generation !== entry.generation) {
+      this.closePhysical(physical);
+      return;
+    }
+    if (directAuthFailed) {
+      entry.state = HostConnectionState.AUTH_FAILED;
+      ConnectionLogStore.record(entry.host.id, 'error', 'Authentication rejected', '', 'authentication-rejected');
+      entry.snapshot.lastError = '配对失效，请重新配对';
+      this.applySnapshot(entry);
+      this.notify();
+      return;
+    }
+    if (physical === null) {
+      try {
+        physical = await this.connectRelay(entry);
+      } catch (error) {
+        if (error instanceof AuthRejectedError) {
+          entry.state = HostConnectionState.AUTH_FAILED;
+          ConnectionLogStore.record(entry.host.id, 'error', 'Relay authentication rejected', '', 'authentication-rejected');
+          entry.snapshot.lastError = '配对失效，请重新配对';
+          this.applySnapshot(entry);
+          this.notify();
+          return;
+        }
+      }
+      if (generation !== entry.generation) {
+        this.closePhysical(physical);
+        return;
+      }
+    }
+    if (physical === null || physical.client === null || physical.status === null) {
+      entry.state = HostConnectionState.ERROR;
+      ConnectionLogStore.record(entry.host.id, 'warn', 'Could not connect host', '', 'socket-closed');
+      entry.snapshot.lastError = '无法连接电脑';
+      this.applySnapshot(entry);
+      this.notify();
+      this.scheduleRetry(entry);
+      return;
+    }
+
+    const info: HostStatusInfo = physical.status;
+    entry.snapshot.statusReadable = info.statusReadable;
+    entry.snapshot.appVersion = info.appVersion;
+    entry.snapshot.machineName = info.machineName;
+    entry.snapshot.hostPlatform = info.hostPlatform;
+    if (isProtocolBlocked(info)) {
+      this.closePhysical(physical);
+      entry.state = HostConnectionState.PROTOCOL_BLOCKED;
+      ConnectionLogStore.record(entry.host.id, 'warn', 'Protocol blocked', blockKindLabel(info), 'protocol-blocked');
+      entry.snapshot.blockKind = blockKindLabel(info);
+      entry.snapshot.lastError = '';
+      this.applySnapshot(entry);
+      this.notify();
+      return;
+    }
+
+    if (entry.client === null) {
+      entry.client = new LogicalRpcClient();
+    }
+    const path: LogicalPath = physical.path === 'relay' ? LogicalPath.RELAY : LogicalPath.DIRECT;
+    try {
+      await entry.client.migrateTo(physical.client, path);
+    } catch (error) {
+      this.closePhysical(physical);
+      if (generation !== entry.generation) {
+        return;
+      }
+      entry.state = HostConnectionState.ERROR;
+      entry.snapshot.lastError = '连接切换失败';
+      this.applySnapshot(entry);
+      this.notify();
+      this.scheduleRetry(entry);
+      return;
+    }
+    if (generation !== entry.generation) {
+      return;
+    }
+
+    entry.state = HostConnectionState.ONLINE;
+    entry.snapshot.path = physical.path;
+    entry.retryCount = 0;
+    entry.snapshot.lastError = '';
+    entry.host.lastConnected = this.now();
+    ConnectionLogStore.record(
+      entry.host.id, 'success',
+      physical.path === 'relay' ? 'Connected via Orca Relay' : 'Connected',
+      physical.path === 'relay' ? 'relay' : physical.path,
+      physical.path === 'relay' ? 'relay-connected' : 'direct-connected');
+    this.applySnapshot(entry);
+    this.notify();
+    if (physical.path === 'relay') {
+      entry.relaySince = this.now();
+      this.scheduleDirectProbe(entry, generation);
+    } else {
+      this.clearDirectProbe(entry);
+    }
+    if (this.relayMaintenance !== null && entry.client !== null) {
+      this.relayMaintenance.onConnected(
+        entry.host.id, entry.client, physical.path).catch((): void => {});
+    }
+    try {
+      await this.hostsStore.saveHost(entry.host);
+    } catch (error) {
+      // 时间戳保存失败不影响在线状态。
+    }
+    this.schedulePoll(entry);
+  }
+
+  /** 直连物理会话：连接 + status.get；鉴权失败抛 AuthRejectedError。 */
+  private async connectDirect(
+    entry: HostConnectionEntry,
+    token: string,
+    timeoutMs: number = 12_000
+  ): Promise<PhysicalConnection> {
     const options = new DirectRpcClientOptions();
     options.endpoint = entry.host.endpoint;
     options.deviceToken = token;
     options.serverPublicKeyB64 = entry.host.publicKeyB64;
-    options.connectTimeoutMs = 12_000;
-    options.handshakeTimeoutMs = 10_000;
-    options.requestTimeoutMs = STATUS_TIMEOUT_MS;
+    options.connectTimeoutMs = timeoutMs;
+    options.handshakeTimeoutMs = timeoutMs;
+    options.requestTimeoutMs = Math.min(STATUS_TIMEOUT_MS, timeoutMs);
     const client = new DirectRpcClient(options, this.latch);
-    entry.client = client;
-
     try {
       await client.connect();
-      if (generation !== entry.generation) {
-        client.close();
-        return;
-      }
-      const response: RpcResponse = await client.request('status.get', undefined, STATUS_TIMEOUT_MS);
-      if (generation !== entry.generation) {
-        client.close();
-        return;
-      }
+      const response: RpcResponse = await client.request(
+        'status.get', undefined, Math.min(STATUS_TIMEOUT_MS, timeoutMs));
       if (!response.ok) {
         const code: string = response.error === undefined ? '' : response.error.code.toLowerCase();
-        if (code.indexOf('auth') >= 0 || code.indexOf('unauthor') >= 0 ||
-          code === '401' || code === '403') {
-          entry.state = HostConnectionState.AUTH_FAILED;
-          ConnectionLogStore.record(entry.host.id, 'error', 'Authentication rejected', '', 'authentication-rejected');
-          entry.snapshot.lastError = '配对失效，请重新配对';
-          this.applySnapshot(entry);
-          client.close();
-          entry.client = null;
-          this.notify();
-          return;
+        if (isAuthError(code)) {
+          throw new AuthRejectedError('status.get rejected') as Error;
         }
-        entry.state = HostConnectionState.ERROR;
-        ConnectionLogStore.record(entry.host.id, 'warn', 'Status read failed', '', 'socket-closed');
-        entry.snapshot.lastError = '状态读取失败';
-        this.applySnapshot(entry);
-        this.closeClient(entry);
-        this.notify();
-        this.scheduleRetry(entry);
-        return;
+        throw new Error(`status.get failed: ${code.length > 0 ? code : 'unknown'}`);
       }
-      const info: HostStatusInfo = parseHostStatus(response);
-      entry.snapshot.statusReadable = info.statusReadable;
-      entry.snapshot.appVersion = info.appVersion;
-      entry.snapshot.machineName = info.machineName;
-      entry.snapshot.hostPlatform = info.hostPlatform;
-      if (isProtocolBlocked(info)) {
-        entry.state = HostConnectionState.PROTOCOL_BLOCKED;
-        ConnectionLogStore.record(entry.host.id, 'warn', 'Protocol blocked', blockKindLabel(info), 'protocol-blocked');
-        entry.snapshot.blockKind = blockKindLabel(info);
-        entry.snapshot.lastError = '';
-        this.applySnapshot(entry);
-        this.notify();
-        return;
-      }
-      entry.state = HostConnectionState.ONLINE;
-      ConnectionLogStore.record(entry.host.id, 'success', 'Connected', '', 'direct-connected');
-      entry.retryCount = 0;
-      entry.snapshot.lastError = '';
-      entry.host.lastConnected = this.now();
-      this.applySnapshot(entry);
-      this.notify();
-      try {
-        await this.hostsStore.saveHost(entry.host);
-      } catch (error) {
-        // 时间戳保存失败不影响在线状态。
-      }
-      this.schedulePoll(entry);
+      const physical = new PhysicalConnection();
+      physical.client = client;
+      physical.path = directPathForEndpoint(entry.host.endpoint) === ConnectionPath.TAILSCALE
+        ? 'tailscale' : 'lan';
+      physical.status = parseHostStatus(response);
+      return physical;
     } catch (error) {
-      if (generation !== entry.generation) {
-        return;
+      client.close();
+      throw error as Error;
+    }
+  }
+
+  /** Relay 物理会话：仅当本地有可用 Relay 凭据时尝试；失败返回 null。 */
+  private async connectRelay(entry: HostConnectionEntry): Promise<PhysicalConnection | null> {
+    const relayStore: RelayCredentialStore | null = this.relayStore;
+    const socketFactory: RelaySocketFactory | null = this.relaySocketFactory;
+    const cryptoFactory: RelayHandshakeCryptoFactory | null = this.relayCryptoFactory;
+    const http: RelayHttpClient | null = this.relayHttp;
+    if (relayStore === null || socketFactory === null || cryptoFactory === null || http === null) {
+      return null;
+    }
+    try {
+      const credential = await relayStore.readCredential(entry.host.id);
+      if (credential.state !== RelayCredentialState.OK) {
+        return null;
       }
-      this.closeClient(entry);
+    } catch (error) {
+      return null;
+    }
+    const args = new RelayHostConnectionArgs();
+    args.hostId = entry.host.id;
+    args.hosts = this.hostsStore;
+    args.relayStore = relayStore;
+    args.socketFactory = socketFactory;
+    args.cryptoFactory = cryptoFactory;
+    args.http = http;
+    try {
+      const result = await connectHostViaRelay(args);
+      const client: RpcClientContract | null = result.client;
+      if (client === null) {
+        return null;
+      }
+      const response: RpcResponse = await client.request('status.get', undefined, STATUS_TIMEOUT_MS);
+      if (!response.ok) {
+        const code: string = response.error === undefined ? '' : response.error.code.toLowerCase();
+        client.close();
+        if (isAuthError(code)) {
+          throw new AuthRejectedError('relay status.get rejected') as Error;
+        }
+        return null;
+      }
+      const physical = new PhysicalConnection();
+      physical.client = client;
+      physical.path = 'relay';
+      physical.status = parseHostStatus(response);
+      ConnectionLogStore.record(
+        entry.host.id, 'info', 'Relay path selected',
+        `epoch ${result.endpoint.assignmentEpoch}`, 'relay-path-switched');
+      return physical;
+    } catch (error) {
       if (error instanceof AuthRejectedError) {
-        entry.state = HostConnectionState.AUTH_FAILED;
-        entry.snapshot.lastError = '配对失效，请重新配对';
-      } else {
-        entry.state = HostConnectionState.ERROR;
-        entry.snapshot.lastError = '无法连接电脑';
-        this.scheduleRetry(entry);
+        throw error as Error;
       }
-      this.applySnapshot(entry);
-      this.notify();
+      if (error instanceof RelayOuterError) {
+        const outer = error as RelayOuterError;
+        if (outer.authRejected || outer.kind === RelayCloseKind.CREDENTIAL_REFUSED) {
+          throw new AuthRejectedError('relay authentication rejected') as Error;
+        }
+      }
+      if (error instanceof RelayCredentialMismatchError) {
+        throw new AuthRejectedError('relay credential version rejected') as Error;
+      }
+      return null;
+    }
+  }
+
+  private scheduleDirectProbe(entry: HostConnectionEntry, generation: number): void {
+    this.clearDirectProbe(entry);
+    if (entry.state !== HostConnectionState.ONLINE || entry.snapshot.path !== 'relay' ||
+      entry.manualDisconnect) {
+      return;
+    }
+    entry.directProbeTimer = setTimeout((): void => {
+      entry.directProbeTimer = 0;
+      this.probeDirectReturn(entry, generation);
+    }, DIRECT_RETURN_PROBE_INTERVAL_MS);
+  }
+
+  /** Relay 期间周期探测直连；只有鉴权成功后才迁移回直连。 */
+  private async probeDirectReturn(entry: HostConnectionEntry, generation: number): Promise<void> {
+    if (generation !== entry.generation || entry.state !== HostConnectionState.ONLINE ||
+      entry.snapshot.path !== 'relay' || entry.manualDisconnect || entry.probeInFlight) {
+      return;
+    }
+    entry.probeInFlight = true;
+    let token: string | null = null;
+    try {
+      token = await this.tokens.readToken(entry.host.id);
+    } catch (error) {
+      token = null;
+    }
+    if (generation !== entry.generation || token === null || token.length === 0) {
+      entry.probeInFlight = false;
+      this.scheduleDirectProbe(entry, generation);
+      return;
+    }
+    const timeoutMs: number = directProbeTimeoutMs(entry.host.endpoint);
+    let physical: PhysicalConnection | null = null;
+    try {
+      physical = await this.connectDirect(entry, token, timeoutMs);
+    } catch (error) {
+      physical = null;
+    }
+    entry.probeInFlight = false;
+    if (generation !== entry.generation || entry.state !== HostConnectionState.ONLINE ||
+      entry.snapshot.path !== 'relay' || entry.client === null) {
+      this.closePhysical(physical);
+      return;
+    }
+    if (physical === null || physical.client === null || physical.status === null) {
+      ConnectionLogStore.record(entry.host.id, 'info', 'Direct return probe failed', '', 'direct-return-probe');
+      this.scheduleDirectProbe(entry, generation);
+      return;
+    }
+    if (isProtocolBlocked(physical.status)) {
+      this.closePhysical(physical);
+      this.scheduleDirectProbe(entry, generation);
+      return;
+    }
+    try {
+      await entry.client.migrateTo(physical.client, LogicalPath.DIRECT);
+    } catch (error) {
+      this.closePhysical(physical);
+      this.scheduleDirectProbe(entry, generation);
+      return;
+    }
+    if (generation !== entry.generation) {
+      return;
+    }
+    entry.snapshot.path = physical.path;
+    entry.snapshot.statusReadable = physical.status.statusReadable;
+    entry.snapshot.appVersion = physical.status.appVersion;
+    entry.snapshot.machineName = physical.status.machineName;
+    entry.snapshot.hostPlatform = physical.status.hostPlatform;
+    entry.relaySince = 0;
+    ConnectionLogStore.record(
+      entry.host.id, 'success', 'Returned to direct path', physical.path, 'relay-path-switched');
+    this.applySnapshot(entry);
+    this.notify();
+    if (this.relayMaintenance !== null && entry.client !== null) {
+      this.relayMaintenance.onConnected(
+        entry.host.id, entry.client, physical.path).catch((): void => {});
+    }
+    this.schedulePoll(entry);
+  }
+
+  private clearDirectProbe(entry: HostConnectionEntry): void {
+    if (entry.directProbeTimer !== 0) {
+      clearTimeout(entry.directProbeTimer);
+      entry.directProbeTimer = 0;
     }
   }
 
@@ -431,8 +698,11 @@ export class HostConnectionManager {
       if (!response.ok) {
         entry.state = HostConnectionState.ERROR;
         entry.snapshot.lastError = '连接已断开';
+        entry.snapshot.path = '';
         this.applySnapshot(entry);
-        this.closeClient(entry);
+        if (entry.client !== null) {
+          entry.client.detach('status.get failed');
+        }
         this.notify();
         this.scheduleRetry(entry);
         return;
@@ -446,12 +716,17 @@ export class HostConnectionManager {
         entry.state = HostConnectionState.PROTOCOL_BLOCKED;
         ConnectionLogStore.record(entry.host.id, 'warn', 'Protocol blocked', blockKindLabel(info), 'protocol-blocked');
         entry.snapshot.blockKind = blockKindLabel(info);
+        entry.snapshot.path = '';
         this.applySnapshot(entry);
         this.notify();
         return;
       }
       this.applySnapshot(entry);
       this.notify();
+      if (this.relayMaintenance !== null && entry.client !== null) {
+        this.relayMaintenance.onPoll(
+          entry.host.id, entry.client, entry.snapshot.path).catch((): void => {});
+      }
       this.schedulePoll(entry);
     } catch (error) {
       if (generation !== entry.generation) {
@@ -459,8 +734,11 @@ export class HostConnectionManager {
       }
       entry.state = HostConnectionState.ERROR;
       entry.snapshot.lastError = '连接已断开';
+      entry.snapshot.path = '';
       this.applySnapshot(entry);
-      this.closeClient(entry);
+      if (entry.client !== null) {
+        entry.client.detach('poll failed');
+      }
       this.notify();
       this.scheduleRetry(entry);
     }
@@ -469,6 +747,7 @@ export class HostConnectionManager {
   private clearTimers(entry: HostConnectionEntry): void {
     this.clearRetry(entry);
     this.clearPoll(entry);
+    this.clearDirectProbe(entry);
   }
 
   private clearRetry(entry: HostConnectionEntry): void {
@@ -485,10 +764,21 @@ export class HostConnectionManager {
     }
   }
 
-  private closeClient(entry: HostConnectionEntry): void {
+  private closeLogical(entry: HostConnectionEntry): void {
     if (entry.client !== null) {
       entry.client.close();
       entry.client = null;
     }
   }
+
+  private closePhysical(physical: PhysicalConnection | null): void {
+    if (physical !== null && physical.client !== null) {
+      physical.client.close();
+    }
+  }
+}
+
+function isAuthError(code: string): boolean {
+  return code.indexOf('auth') >= 0 || code.indexOf('unauthor') >= 0 ||
+    code === '401' || code === '403' || code.indexOf('forbidden') >= 0;
 }

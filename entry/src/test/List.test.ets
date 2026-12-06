@@ -17,6 +17,9 @@ import relayDirectorTest from './RelayDirector.test';
 import relayPairingTest from './RelayPairing.test';
 import relayResumeTest from './RelayResume.test';
 import relayRecoveryTest from './RelayRecovery.test';
+import logicalRpcClientTest from './LogicalRpcClient.test';
+import connectionPathTest from './ConnectionPath.test';
+import relayMaintenanceTest from './RelayMaintenance.test';
 
 export default function testsuite() {
   localUnitTest();
@@ -38,4 +41,7 @@ export default function testsuite() {
   relayPairingTest();
   relayResumeTest();
   relayRecoveryTest();
+  logicalRpcClientTest();
+  connectionPathTest();
+  relayMaintenanceTest();
 }

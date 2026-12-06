@@ -1271,6 +1271,18 @@
     {
       "name": "about_tagline",
       "value": "为高效构建者打造的开源代理 IDE"
+    },
+    {
+      "name": "connection_path_relay",
+      "value": "Orca Relay"
+    },
+    {
+      "name": "connection_path_direct_lan",
+      "value": "直连 · LAN"
+    },
+    {
+      "name": "connection_path_direct_tailscale",
+      "value": "Direct · Tailscale"
     }
   ]
 }

@@ -15,7 +15,7 @@ import {
   TerminalPreferences,
   TERMINAL_BUILT_IN_KEYS
 } from '../../core/settings/TerminalPreferences';
-import { DirectRpcClient } from '../../core/transport/direct-rpc-client';
+import { LogicalRpcClient } from '../../core/transport/logical-rpc-client';
 import { RpcResponse } from '../../core/transport/rpc-envelope';
 import { StoredHostProfile } from '../../core/store/HostProfile';
 import { getPairingRuntime } from '../pairing/PairingRuntime';
@@ -64,7 +64,7 @@ export struct TerminalSettingsContent {
   @Local restoreByHost: Map<string, number | null> = new Map<string, number | null>();
   @Local onlineHostIds: Set<string> = new Set<string>();
   @Local loading: boolean = true;
-  private clients: Map<string, DirectRpcClient> = new Map<string, DirectRpcClient>();
+  private clients: Map<string, LogicalRpcClient> = new Map<string, LogicalRpcClient>();
 
   aboutToAppear(): void {
     this.load();

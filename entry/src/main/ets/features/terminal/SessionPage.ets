@@ -7,7 +7,7 @@
 import { AppI18n } from '../../core/i18n/AppI18n';
 import { common } from '@kit.AbilityKit';
 import { promptAction } from '@kit.ArkUI';
-import { DirectRpcClient } from '../../core/transport/direct-rpc-client';
+import { LogicalRpcClient } from '../../core/transport/logical-rpc-client';
 import { RpcResponse } from '../../core/transport/rpc-envelope';
 import { StoredHostProfile } from '../../core/store/HostProfile';
 import { getPairingRuntime, PairingRuntime } from '../pairing/PairingRuntime';
@@ -83,7 +83,7 @@ export struct SessionContent {
     return key.id === 'escape' || key.id === 'tab' || key.id === 'shiftTab' ||
       key.id === 'ctrlC' || key.id === 'arrowUp' || key.id === 'arrowDown';
   });
-  private client: DirectRpcClient | null = null;
+  private client: LogicalRpcClient | null = null;
   private tabsSubscriptionId: string = '';
   private terminalSubscriptionId: string = '';
   private terminalReady: boolean = false;

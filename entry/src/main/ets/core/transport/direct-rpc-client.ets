@@ -19,6 +19,7 @@ import { V2HandshakeCrypto } from './v2-handshake';
 import { RpcFrameKind, RpcResponse, parseRpcFrame } from './rpc-envelope';
 import { RpcRequestTracker } from './rpc-request-tracker';
 import { VersionGateResult, readVersionGate } from './protocol-version';
+import { RpcClientContract } from './rpc-client-contract';
 
 export enum TransportConnectionState {
   IDLE = 'idle',
@@ -104,7 +105,7 @@ class ClientHandshakeEvents implements HandshakeEvents {
   }
 }
 
-export class DirectRpcClient {
+export class DirectRpcClient implements RpcClientContract {
   private options: DirectRpcClientOptions;
   private policy: FramingPolicy;
   private tracker: RpcRequestTracker;
@@ -131,6 +132,10 @@ export class DirectRpcClient {
 
   getState(): TransportConnectionState {
     return this.state;
+  }
+
+  isConnected(): boolean {
+    return this.state === TransportConnectionState.CONNECTED;
   }
 
   getFraming(): HandshakeFraming {
