@@ -554,7 +554,7 @@ M7-01 (只读 DTO/SDK/Mock 核对，方案 A 已确认)
 | 任务 | 产物与范围 | 自查 / 独立审查 | 发现与严重性 | 修复与证据 | 轮次 | 用户需确认 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | M7-01 | 只读 DTO/SDK/Mock 核查报告（见 §10.3） | 自查（只读证据） | 4 项计划描述差异；无主仓 allowlist/SDK 阻断缺口 | 见 §10.3；全部差异已于 2026-12-07 修正至 PLAN-M7 v0.3；未改业务代码 | 1 | 已验收；全部差异修正完毕 | 已验收（2026-12-07） |
-| M7-02 | 共享传输/存储/平台封装与 `FakeRpcRouter` 底座（见 §4/§9） | 自查（单测、构建、Lint、卫生/令牌） | 无阻断；`rpc-staged-reply` 1 处 await-thenable 已修复并复扫 0 | 单测 185/185、G-BUILD exit 0、G-LINT main/test 0、HYGIENE 500/352、TOKENS/DIFF 0 | 1 | 已验收；G-CI 随提交验证 | 已验收（2026-12-07） |
+| M7-02 | 共享传输/存储/平台封装与 `FakeRpcRouter` 底座（见 §4/§9） | 自查（单测、构建、Lint、卫生/令牌） | 无阻断；`rpc-staged-reply` 1 处 await-thenable 已修复并复扫 0 | 单测 185/185、G-BUILD exit 0、G-LINT main/test 0、HYGIENE 500/352、TOKENS/DIFF 0 | 1 | 已验收；G-CI 通过（Run 47842660904） | 已验收（2026-12-07） |
 | M7-03A | Chat UI 核心（见 §4） | — | — | — | 0 | 已放行 | 进行中 |
 
 ### 10.2 M7 逐页 UI 偏差记录（D-009）
@@ -651,8 +651,8 @@ M7-01 (只读 DTO/SDK/Mock 核对，方案 A 已确认)
 | 2026-12-07 | 确认 `PLAN-M7.md` v0.2 与第 8 节全部 5 项建议决策（`A-M7-PLAN`） | 本文件；[decisions.md](../decisions.md) `D-009`、[PLAN-ROADMAP.md](../PLAN-ROADMAP.md)、[PLAN-M6.md](PLAN-M6.md)、[CLAUDE.md](../../CLAUDE.md) | 用户回复“决策使用你建议的即可”；同步定稿 `M7-01` 方案 A、语音桌面主路径、富渲染 `rawfile/`、M7-08 `MICROPHONE` 与 Bots 分阶段 | 计划与 5 项决策已确认；等待明确放行 `M7-01` | M7-01（未放行） |
 | 2026-12-07 | 执行 `M7-01` 只读 DTO/SDK/Mock 核查；报告见 §10.3 | 本文件 §10.3 | allowlist 592 方法、`rpc.readStagedReply` 专门准入、`e2ee_auth`/update 能力通道、5 类 SDK 签名、mock 实际覆盖与 4 项计划差异；`node tools/check-ci-hygiene.mjs` exit 0；未改业务代码/工程配置 | 用户 2026-12-07 按建议确认；M7-01 未亲测（只读审计） | M7-02（未放行，待规划 agent 修正差异） |
 | 2026-12-07 | 按 `M7-01` §10.3-E 完成全部计划修正（`PLAN-M7.md` v0.3）并补充 `M7-02` 精确执行说明 | 本文件；[PLAN-ROADMAP.md](../PLAN-ROADMAP.md)、[CLAUDE.md](../../CLAUDE.md) | 二次核实 `paired-e2ee-client-handshake.ts`、`mock-server-rpc-handlers.ts:246-277`、`HostWorkspacesPage.ets:349-360`、`HomeFrame.ets:774-792`；明确不改 `../../mobile/`、新建 `FakeRpcRouter.ets` 与优先 `runtime.clientCapabilities.update`；门禁卫生复核通过 | 待用户明确放行 `M7-02` | M7-02（未放行，已修正就绪） |
-| 2026-12-07 | M7-02 完成：能力通告、staged reply、二进制帧、Draft/QueryCache、平台封装、FakeRpcRouter 与单测 | `entry/src/main/ets/core/transport/*`、`core/store/*`、`core/platform/*`、`HostConnectionManager.ets`、`HostRemoval.ets`、`entry/src/test/*` | 单测 185/185；G-BUILD exit 0；G-LINT main/test 0；HYGIENE 500/352；TOKENS/DIFF 0；修 1 处 await-thenable | 用户 2026-12-07 验收；未亲测；G-CI 随提交推送验证 | M7-03A（进行中） |
-| 2026-12-07 | 用户验收 M7-02；提交推送 M7 规划文档与 M7-02 代码；放行 M7-03A | 本文件；M7-02 代码/测试 | 本地门禁已全绿；G-CI 随推送验证 | 用户 2026-12-07 验收；M7-02 未亲测（共享底座） | M7-03A（进行中） |
+| 2026-12-07 | M7-02 完成：能力通告、staged reply、二进制帧、Draft/QueryCache、平台封装、FakeRpcRouter 与单测 | `entry/src/main/ets/core/transport/*`、`core/store/*`、`core/platform/*`、`HostConnectionManager.ets`、`HostRemoval.ets`、`entry/src/test/*` | 单测 185/185；G-BUILD exit 0；G-LINT main/test 0；HYGIENE 500/352；TOKENS/DIFF 0；修 1 处 await-thenable | 用户 2026-12-07 验收；未亲测；G-CI 通过（Run 47842660904） | M7-03A（进行中） |
+| 2026-12-07 | 用户验收 M7-02；提交推送 M7 规划文档与 M7-02 代码；放行 M7-03A | 本文件；M7-02 代码/测试 | 本地门禁已全绿；G-CI 通过（Run 47842660904） | 用户 2026-12-07 验收；M7-02 未亲测（共享底座） | M7-03A（进行中） |
 
 ## 12. 阶段交接
 
