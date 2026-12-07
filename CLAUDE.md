@@ -2,7 +2,7 @@
 
 > 适用范围：`harmony/ocraHarmony/` 及其子目录。本文件是本子项目唯一的约束、首次上手与文档索引入口。
 > 来源：`E:\Agent-skills\dev-constraints\fullstack-docs-scaffold`（CLAUDE 模板 v2.1、WORKFLOW v2.2），2026-12-01 按本项目适配。
-> 当前阶段：迁移路线（C 混合）与首期范围已定（docs/decisions.md D-001、D-002）；DESIGN.md v0.1 已可交设计 agent 出稿；RV-01 风险验证已验收；M0 已全部验收（2026-12-04）；M1 计划已建立（docs/plans/PLAN-M1.md），M1 已全部验收（2026-12-05，M1-01 至 M1-06）；M2-01 至 M2-05 已全部验收（2026-12-05），M2 完成；M3 计划与路线调整已确认，M3-01 至 M3-07 已全部验收（2026-12-06），M3 完成；M4 计划已确认；M4-01（Relay 契约细化）、D-006（Relay 凭据分键存储）与 M4-02A（Relay 协议/存储内核）已验收（2026-12-06）；M4-02B（Relay 链路/配对/恢复）已验收（2026-12-06，用户报告配对成功）；M4-03 拆为 M4-03A/B，M4-03A（逻辑连接层/自动回退）与 M4-03B（回切/轮换/升级/路径标签）已验收（2026-12-06），M4 里程碑完成；M5 计划已确认；M5-01、M5-02 与 D-007 已验收（2026-12-06），M5 里程碑完成（M5-03 按 R-05/D-007 不执行）；M6 计划 v0.3 与发布决策 D-008（修订版，对齐已申请 AGC 证书 `com.example.ocraharmony`）已确认（docs/plans/PLAN-M6.md）；M6-01 已验收（2026-12-06）；M6-02 已完成（2026-12-07，真实桌面 / B1-14 真机后续复测）；M6-03 进行中（2026-12-07 用户指示执行下一任务）。PRODUCT / PRD 其余部分仍为草案（M1–M5 范围已细化）。
+> 当前阶段：迁移路线（C 混合）与首期范围已定（docs/decisions.md D-001、D-002）；RV-01 与 M0–M5 已全部验收；M6 计划 v0.3 与 D-008（对齐已申请 AGC 证书 `com.example.ocraharmony`）已实施至 M6-01 验收、M6-02 常规基线完成、M6-03 发布准备与签名产物完成（提交 `c7e1ab0`，CI 全绿）。**2026-12-07 依据 `D-009` 暂停 M6-03（功能优先；M6 未签收，AGC 上传/真实桌面/B1-14 真机与发布签收暂缓，既有发布准备与签名产物保留），将 P1（5 组）与 P2（4 组）全部纳入 M7**；[docs/plans/PLAN-M7.md](docs/plans/PLAN-M7.md) v0.3（含 `A-M7-PLAN` 5 项决策与 `M7-01` 审计修正）与 [docs/PRD.md](docs/PRD.md) v0.4 已同步，**`M7-01` 已验收，`M7-02` 及后续任务待明确放行**。
 
 ## 0. 强制执行原则
 
@@ -83,7 +83,7 @@
 | [docs/API.md](docs/API.md) | 与桌面 / Relay / 推送网关的既有协议对照 | 实施对应能力前 |
 | [docs/数据库设计.md](docs/数据库设计.md) | 端侧持久化、凭据保管、缓存设计 | 与协议对照协同 |
 | [docs/PLAN-ROADMAP.md](docs/PLAN-ROADMAP.md) | 全里程碑与编号任务路线、当前计划入口 | M0 开工前完成并获确认 |
-| [docs/plans/PLAN-M0.md](docs/plans/PLAN-M0.md) | 当期任务、验证、亲测与放行记录 | 对应里程碑开工前细化 |
+| [docs/plans/PLAN-M0.md](docs/plans/PLAN-M0.md) – [PLAN-M7.md](docs/plans/PLAN-M7.md) | 各阶段任务、验证、亲测与放行记录（当前规划入口：`PLAN-M7.md`；M6 暂停挂起记录见 `PLAN-M6.md`） | 对应里程碑开工前细化 |
 | `docs/reviews/`（按需） | 独立审查报告 | 有独立报告才建 |
 | [docs/decisions.md](docs/decisions.md) | 重要取舍的背景与原因 | 有重要选择时 |
 | [docs/发布清单.md](docs/发布清单.md) | 签名、上架、回退与冒烟验证 | 基础工程阶段起准备 |
@@ -109,7 +109,7 @@
 - 不修改 `../../mobile/`、`../../src/` 等 orca 主仓文件；若迁移需要桌面端或共享契约改动（例如推送平台、客户端能力声明），先在 PRD / 技术设计中提出，获准后另行执行。
 - 不访问或改动 Orca 生产服务（Relay、登录、推送网关）；联调优先使用 `../../mobile/scripts/mock-server.ts` 或用户自己的桌面实例。
 - 探索性验证脚本不代表业务获准实施。
-- 页面开发严格按已审核设计稿（`docs/design/`，批次 1 于 2026-12-02 审核通过）：布局、文案、组件、尺寸与各状态以稿为准，不自行增删或“优化”；颜色与尺寸只引用令牌；偏差先报告并经用户批准；验收含逐状态截图与设计稿比对。完整规则见 [DESIGN.md](DESIGN.md) 第 10.3 节。
+- 页面开发约束：批次 1 页面（`B1-01` 至 `B1-22`）严格按已审核设计稿（`docs/design/`）开发；M7 阶段的 P1/P2 页面（批次 2、3 设计稿未启动）按 [docs/decisions.md](docs/decisions.md) `D-009` 以 `../../mobile/` 对应页面结构与交互 + [DESIGN.md](DESIGN.md) 第 3 节令牌及 HDS 组件映射为依据，颜色与尺寸只引用令牌，并在 `PLAN-M7.md` §10 与 `docs/design/README.md` §6 逐页记录相对 Android 的鸿蒙适配偏差。完整规范见 [DESIGN.md](DESIGN.md) 第 10.3 节。
 
 ## 6. Skills 准备与使用
 

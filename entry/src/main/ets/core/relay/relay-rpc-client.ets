@@ -5,6 +5,7 @@
 import { RpcFrameKind, RpcResponse, parseRpcFrame } from '../transport/rpc-envelope';
 import { RpcRequestTracker } from '../transport/rpc-request-tracker';
 import { RpcClientContract } from '../transport/rpc-client-contract';
+import { readStagedReplyResponse } from '../transport/rpc-staged-reply';
 import {
   RelayHelloInfo,
   RelayLink,
@@ -75,7 +76,7 @@ class ClientLinkEvents implements RelayLinkEvents {
   }
 
   onBinary(plaintext: ArrayBuffer): void {
-    // M4-02B 不消费二进制业务帧；与 DirectRpcClient 的 M0 语义一致。
+    this.client.handleInboundBinary(new Uint8Array(plaintext));
   }
 
   onMoved(moved: RelayMovedEvent): void {
@@ -97,6 +98,7 @@ export class RelayRpcClient implements RpcClientContract {
   private connectResolve: ((value: RelayHelloInfo) => void) | null = null;
   private connectReject: ((reason: Error) => void) | null = null;
   private connectTimer: number = 0;
+  private binaryHandler: ((bytes: Uint8Array) => void) | null = null;
 
   constructor(
     options: RelayRpcClientOptions,
@@ -119,6 +121,25 @@ export class RelayRpcClient implements RpcClientContract {
 
   isConnected(): boolean {
     return this.state === RelayClientState.CONNECTED;
+  }
+
+  onBinaryFrame(callback: ((bytes: Uint8Array) => void) | null): void {
+    this.binaryHandler = callback;
+  }
+
+  handleInboundBinary(bytes: Uint8Array): void {
+    if (this.state !== RelayClientState.CONNECTED) {
+      return;
+    }
+    const handler = this.binaryHandler;
+    if (handler === null) {
+      return;
+    }
+    try {
+      handler(bytes);
+    } catch (error) {
+      // 业务回调异常不应中断传输。
+    }
   }
 
   getHello(): RelayHelloInfo | null {
@@ -150,11 +171,18 @@ export class RelayRpcClient implements RpcClientContract {
     });
   }
 
-  request(method: string, params?: Object, timeoutMs?: number): Promise<RpcResponse> {
+  async request(method: string, params?: Object, timeoutMs?: number): Promise<RpcResponse> {
     if (this.state !== RelayClientState.CONNECTED) {
-      return Promise.reject(new Error(`Not connected: ${method}`));
+      throw new Error(`Not connected: ${method}`);
     }
-    return this.tracker.request(method, params, timeoutMs);
+    const effectiveTimeout: number = timeoutMs === undefined ? this.options.requestTimeoutMs : timeoutMs;
+    const deadline: number = Date.now() + effectiveTimeout;
+    const first: RpcResponse = await this.tracker.request(method, params, effectiveTimeout);
+    return readStagedReplyResponse(
+      first,
+      (readMethod: string, readParams: Object, readTimeout: number): Promise<RpcResponse> =>
+        this.tracker.request(readMethod, readParams, readTimeout),
+      deadline);
   }
 
   subscribe(

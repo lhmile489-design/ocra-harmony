@@ -29,6 +29,7 @@ class FakePhysical implements RpcClientContract {
   closed: boolean = false;
   pending: PendingRequest[] = [];
   nextSub: number = 0;
+  binaryHandler: ((bytes: Uint8Array) => void) | null = null;
 
   constructor(name: string) {
     this.name = name;
@@ -74,6 +75,17 @@ class FakePhysical implements RpcClientContract {
 
   isConnected(): boolean {
     return this.connected && !this.closed;
+  }
+
+  onBinaryFrame(callback: ((bytes: Uint8Array) => void) | null): void {
+    this.binaryHandler = callback;
+  }
+
+  pushBinary(bytes: Uint8Array): void {
+    const handler = this.binaryHandler;
+    if (handler !== null) {
+      handler(bytes);
+    }
   }
 
   resolveNext(result: RpcResponse): void {
@@ -186,6 +198,31 @@ export default function logicalRpcClientTest() {
       expect(closed).assertTrue();
       expect(logical.isConnected()).assertFalse();
       expect(physical.closed).assertTrue();
+    });
+
+    it('binary-frame-guarded-across-migration', 0, async () => {
+      const direct = new FakePhysical('direct');
+      const relay = new FakePhysical('relay');
+      const logical = new LogicalRpcClient(direct, LogicalPath.DIRECT);
+      let count: number = 0;
+      let last: number = 0;
+      logical.onBinaryFrame((bytes: Uint8Array): void => {
+        count += 1;
+        last = bytes.length > 0 ? bytes[0] : -1;
+      });
+      direct.pushBinary(new Uint8Array([1]));
+      expect(count).assertEqual(1);
+      expect(last).assertEqual(1);
+
+      await logical.migrateTo(relay, LogicalPath.RELAY);
+      direct.pushBinary(new Uint8Array([2]));
+      expect(count).assertEqual(1);
+      relay.pushBinary(new Uint8Array([3]));
+      expect(count).assertEqual(2);
+      expect(last).assertEqual(3);
+      logical.close();
+      relay.pushBinary(new Uint8Array([4]));
+      expect(count).assertEqual(2);
     });
   });
 }

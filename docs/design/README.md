@@ -1,6 +1,6 @@
 # Orca 鸿蒙版批次 1 设计稿索引（DS-01）
 
-> **版本与状态**：v0.1（2026-12-01，任务 `DS-01`）；已完成 `DESIGN.md` 第 10.2 节**批次 1 全部页面**设计稿，**用户 2026-12-02 审核通过**，是页面开发的强制依据（`DESIGN.md` 第 10.3 节）；第 2 节令牌缺口、第 4 节文案、第 5 节问题按路线图第 3 节逐项确认。批次 2、3 按要求未启动。
+> **版本与状态**：v0.1（2026-12-01，任务 `DS-01`；2026-12-07 同步 `D-009` 补充第 6 节说明）；已完成 `DESIGN.md` 第 10.2 节**批次 1 全部页面**设计稿，**用户 2026-12-02 审核通过**，是批次 1 页面开发的强制依据（`DESIGN.md` 第 10.3 节）。**批次 2、3 PNG 设计稿按要求未启动**（已同步修正 `PLAN-ROADMAP.md` §4 的旧表述冲突）；M7 阶段 P1/P2 新增与扩展页面依据 `D-009` 采用 Android 源码页面 + `DESIGN.md` 令牌/HDS 组件映射实施，并在第 6 节与 `PLAN-M7.md` §10 逐页记录偏差。
 > **权威依据**：[DESIGN.md](../../DESIGN.md) v0.1、[docs/decisions.md](../decisions.md)（D-001 混合路线、D-002 首期范围）、[docs/PRD.md](../PRD.md) 第 4 节、[PRODUCT.md](../../PRODUCT.md) 第 5 节、`.claude/skills/harmonyos-immersive-light/SKILL.md`。
 > **视觉事实来源（只读参照）**：`../../../../mobile/`（Expo + React Native 源码、`src/theme/mobile-theme.ts`、`src/i18n/locales/zh.json` & `en.json`、`src/home/tabs/home-tab-icons.tsx`、`assets/icon.png` & `splash-icon.png`、`scripts/mock-server-rpc-handlers.ts`）。
 
@@ -124,4 +124,18 @@
    - *核查事实*：首页底部 5 Tab 含批次 3 的 `Bots / 使用情况 / 自动化`；设置首页含批次 2/3 的 `聊天 / 语音 / 浏览器`。
    - *建议*：按 `decisions.md` D-002（“P2 只画入口与空态”），首页 5 Tab 保持完整 5 项不变以稳定肌肉记忆；设置首页中的“语音 / 浏览器”首期可先隐藏或点击提示“后续版本支持”，请确认偏好。
 5. **鸿蒙版品牌包名、图标沿用与目标分发渠道（`B1-01 / 20 / 22`）？**
-   - *影响*：决定启动页/桌面图标是否正式使用 Android 版 `assets/icon.png`，以及协议不兼容拦截页（`B1-22`）引导前往“华为应用市场（AppGallery）”还是内部下载页。
+   - *影响*：决定启动页/桌面图标是否正式使用 Android 版 `assets/icon.png`，以及协议不兼容拦截页（`B1-22`）引导前往“华为应用市场（AppGallery）”还是内部下载页。（已于 2026-12-06 按 `D-008` 拍板并在 M6-01 落地。）
+
+---
+
+## 6. 批次 2 / 3 与 M7 页面实施依据及偏差台账（D-009）
+
+- **状态核实（2026-12-07）**：本目录仅包含批次 1（`B1-01` 至 `B1-22`）230 张 PNG 设计稿；**批次 2、3 设计稿从未启动**（旧版 `docs/PLAN-ROADMAP.md` §4 曾误记“设计稿批次 2 已覆盖”，现已统一修正）。
+- **M7 UI 实施依据（[decisions.md](../decisions.md) `D-009`）**：
+  - M7 的 P1（`HM-F06`/`F08`/`F09`/`F10`/`F12`）与 P2（`HM-F07`/`F11`/`F13`/`F14`）页面不等待出图，直接以 `../../mobile/` 对应页面布局、信息层级与状态机为参照；
+  - 视觉样式严格引用 [DESIGN.md](../../DESIGN.md) 第 3 节令牌资源与第 5 节 HDS 组件映射（`HdsNavigation` / `HdsNavDestination` / `HdsTabs` / `bindSheet` / `Menu` / `ImmersiveDialog` + `MaterialUtil` 无材质降级），禁止硬编码业务色值；
+  - 每项含 UI 产出的 M7 任务完成后，必须将相对 Android 源码的有意鸿蒙适配与平台差异同步登记在下表及 [PLAN-M7.md](../plans/PLAN-M7.md) §10.2。
+
+| M7 任务 | 页面 / 模块 | Android 参照源文件 | 鸿蒙适配表现与令牌依据 | 差异原因 | 批准状态 |
+| --- | --- | --- | --- | --- | --- |
+| 待 M7 实施后逐页追加 | — | — | — | — | — |

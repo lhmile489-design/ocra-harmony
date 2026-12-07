@@ -20,6 +20,7 @@ import { RpcFrameKind, RpcResponse, parseRpcFrame } from './rpc-envelope';
 import { RpcRequestTracker } from './rpc-request-tracker';
 import { VersionGateResult, readVersionGate } from './protocol-version';
 import { RpcClientContract } from './rpc-client-contract';
+import { readStagedReplyResponse } from './rpc-staged-reply';
 
 export enum TransportConnectionState {
   IDLE = 'idle',
@@ -101,7 +102,9 @@ class ClientHandshakeEvents implements HandshakeEvents {
   }
 
   binary(bytes: Uint8Array): void {
-    // M0 不消费二进制业务帧（终端/附件在 M2）。
+    if (this.current()) {
+      this.client.handleInboundBinary(bytes, this.generation);
+    }
   }
 }
 
@@ -119,6 +122,7 @@ export class DirectRpcClient implements RpcClientContract {
   private connectReject: ((reason: Error) => void) | null = null;
   private connectTimer: number = 0;
   private handshakeTimer: number = 0;
+  private binaryHandler: ((bytes: Uint8Array) => void) | null = null;
 
   constructor(options: DirectRpcClientOptions, latch: LatchGate) {
     this.options = options;
@@ -136,6 +140,26 @@ export class DirectRpcClient implements RpcClientContract {
 
   isConnected(): boolean {
     return this.state === TransportConnectionState.CONNECTED;
+  }
+
+  onBinaryFrame(callback: ((bytes: Uint8Array) => void) | null): void {
+    this.binaryHandler = callback;
+  }
+
+  /** 解密后的入站二进制帧；旧代际迟到帧不得投递。 */
+  handleInboundBinary(bytes: Uint8Array, generation: number): void {
+    if (this.closing || generation !== this.generation) {
+      return;
+    }
+    const handler = this.binaryHandler;
+    if (handler === null) {
+      return;
+    }
+    try {
+      handler(bytes);
+    } catch (error) {
+      // 业务回调异常不应中断传输。
+    }
   }
 
   getFraming(): HandshakeFraming {
@@ -164,11 +188,18 @@ export class DirectRpcClient implements RpcClientContract {
     return generation === this.generation && !this.closing;
   }
 
-  request(method: string, params?: Object, timeoutMs?: number): Promise<RpcResponse> {
+  async request(method: string, params?: Object, timeoutMs?: number): Promise<RpcResponse> {
     if (this.state !== TransportConnectionState.CONNECTED) {
-      return Promise.reject(new Error(`Not connected: ${method}`));
+      throw new Error(`Not connected: ${method}`);
     }
-    return this.tracker.request(method, params, timeoutMs);
+    const effectiveTimeout: number = timeoutMs === undefined ? this.options.requestTimeoutMs : timeoutMs;
+    const deadline: number = Date.now() + effectiveTimeout;
+    const first: RpcResponse = await this.tracker.request(method, params, effectiveTimeout);
+    return readStagedReplyResponse(
+      first,
+      (readMethod: string, readParams: Object, readTimeout: number): Promise<RpcResponse> =>
+        this.tracker.request(readMethod, readParams, readTimeout),
+      deadline);
   }
 
   /** 建立流式订阅；返回请求 id，后续用 unsubscribe(id) 取消。 */

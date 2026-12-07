@@ -13,6 +13,7 @@ import { LatchGate } from '../../core/transport/handshake-policy';
 import { RpcClientContract } from '../../core/transport/rpc-client-contract';
 import { RpcResponse } from '../../core/transport/rpc-envelope';
 import { LogicalPath, LogicalRpcClient } from '../../core/transport/logical-rpc-client';
+import { announceClientCapabilities } from '../../core/transport/client-capabilities';
 import {
   ConnectionPath,
   directPathForEndpoint,
@@ -441,6 +442,12 @@ export class HostConnectionManager {
     if (generation !== entry.generation) {
       return;
     }
+    if (entry.client !== null) {
+      await announceClientCapabilities(entry.client);
+    }
+    if (generation !== entry.generation) {
+      return;
+    }
 
     entry.state = HostConnectionState.ONLINE;
     entry.snapshot.path = physical.path;
@@ -632,6 +639,12 @@ export class HostConnectionManager {
       this.closePhysical(physical);
       this.scheduleDirectProbe(entry, generation);
       return;
+    }
+    if (generation !== entry.generation) {
+      return;
+    }
+    if (entry.client !== null) {
+      await announceClientCapabilities(entry.client);
     }
     if (generation !== entry.generation) {
       return;

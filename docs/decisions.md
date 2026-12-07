@@ -1,6 +1,6 @@
 # 重要决策记录
 
-> 状态：D-001、D-002 已采纳（依据用户授权 agent 选定方案）。
+> 状态：D-001 至 D-009 已采纳（详见各条确认依据）。
 > 仅记录以后需要解释“为什么这样选”的重要取舍，不追求记录数量。
 
 少量决策可直接写在 PRD 或技术设计的相应章节；无需为了本文件存在而虚构决策。
@@ -170,3 +170,23 @@
 - 代价与风险：`com.example.ocraharmony` 含 `example` 前缀，适合当前 AGC 内部测试与首期验证，未来若公开上架 AppGallery 建议另建品牌包名应用；本地与 CI 需分别妥善保管 Release 与 Debug 签名凭据。
 - 受影响资料：PLAN-M6、PLAN-ROADMAP 第 3 节、CLAUDE.md、M6-01 至 M6-03、`发布清单.md`、`.gitignore`、`tools/check-ci-hygiene.mjs`。
 - 正文同步情况：已同步 `docs/plans/PLAN-M6.md` v0.3、`docs/PLAN-ROADMAP.md`、`.gitignore` 与 `tools/check-ci-hygiene.mjs`（2026-12-06）。
+
+### D-009：暂停 M6-03 发布签收，转向 M7 全量功能对等（P1 + P2）与 UI/验证策略（已采纳，2026-12-07）
+
+- 日期与状态：2026-12-07，**已采纳**（依据用户 2026-12-07 指示：暂停 M6-03 发布验收与 AGC 分发，优先在 M7 补齐 P1/P2 全部能力）。
+- 背景与需要解决的问题：M0–M5 已全部完成，M6-01 已验收，M6-02 已完成常规交付（G-LINT 0 defects、`onDeviceTest` 15/15、批次 1 视觉与英文校对），M6-03 已备齐 `.github/workflows/release.yml`、最终 AGC Release 签名包（HAP/APP + SHA-256）、`发布清单.md` 预填与 `回退方案.md`（提交 `c7e1ab0`，CI 全绿）。在当前阶段继续投入 AGC 上传、真实桌面/真机收口前，用户选择先补齐 Android 版剩余 P1（5 组）与 P2（4 组）功能，使产品功能完整后再恢复发布签收；同时需明确批次 2/3 无 PNG 设计稿时的 UI 实施依据与 M7 期间的验证口径。
+- 已知事实、约束与不确定性：
+  - 既有 M6-03 发布准备产物与仓库外双轨签名配置均已成型，可原样保留不丢弃，待 M7 完成后恢复签收。
+  - `docs/design/README.md` 明确“批次 2、3 按要求未启动”（仅批次 1 `B1-01` 至 `B1-22` 有 PNG 设计稿）；旧 `docs/PLAN-ROADMAP.md` §4 曾误写“设计稿批次 2 已覆盖”，存在文档冲突必须修正。
+  - P1/P2 覆盖约 617 个移动端 allowlist RPC 中的绝大部分能力，需先补齐 `rpc.staged-reply.v1`、二进制业务帧分发、`clientCapabilities` 协商与扩展 Mock 夹具；语音（`HM-F07`）需新增 `ohos.permission.MICROPHONE`，且 API 26 `CoreSpeechKit` 仅支持中文离线识别。
+  - 外部执行 agent 只按放行编号逐项执行，不自行编写计划、契约或任务定义。
+- 采纳内容：
+  1. **M6-03 暂停（功能优先）**：暂缓 AGC 上传、覆盖升级验证、真实桌面/B1-14 真机复测与首期发布签收；M6 保持“未签收”状态，完整保留 `c7e1ab0` 的 `release.yml`、签名 HAP/APP 与 SHA-256、发布清单与回退方案。
+  2. **P1/P2 纳入 M7（按 P1 → P2 顺序）**：将 P1 5 组（`HM-F06` Chat UI、`HM-F08` 源码管理、`HM-F09` 文件、`HM-F10` 新建工作区、`HM-F12` Quick Commands）与 P2 4 组（`HM-F07` 语音、`HM-F11` 账号与用量、`HM-F13` 浏览器视图、`HM-F14` 任务/自动化/Agent 历史/MCP/Bots）纳入 M7，按可独立验证小任务串行实施（详见 [PLAN-M7.md](plans/PLAN-M7.md)）。
+  3. **M7 UI 依据与偏差记录**：不等待绘制批次 2/3 PNG 设计稿；所有 M7 新增/扩展页面以 **`../../mobile/` Android 源码页面结构与交互 + `DESIGN.md` 第 3 节令牌与 HDS 组件映射** 作为实施依据，且每完成一个页面必须在 `PLAN-M7.md` §10 与 `docs/design/README.md` §6 逐页登记相对 Android 版的鸿蒙适配偏差。
+  4. **质量门禁与验证口径**：M7 全程严格保留 `G-BUILD`、`G-TEST`（本地单测 + 断言脚本）、`G-HYGIENE`（设计令牌、中英对齐、UTF-8 无 BOM、敏感文件守卫）、`G-LINT`（DevEco 26.2 CLI 0 defects）与 `G-CI`；暂缓真机、真实桌面联调与 AGC 分发，以 `src/shared/rpc-contract/` 严格校验单测 + 扩展 Mock 夹具 + 模拟器自检保障每项可独立验证，且严禁以 Mock/模拟器冒充真实桌面或真机通过。
+  5. **M7 专项技术裁决（2026-12-07 用户回复“决策使用你建议的即可”确认，`A-M7-PLAN`）**：① 保留 `M7-01` 为只读 DTO/SDK/Mock 缺口核查（不写计划不改代码）；② `HM-F07` 语音以桌面 RPC 流式转写为主路径，中文场景可选接入 `CoreSpeechKit` 并在失败时自动以内存 PCM 回放桌面；③ `M7-03B` 沿用 M2 xterm.js 方案将只读 Mermaid/KaTeX 资产打包入 `rawfile/` 供 ArkWeb 离线沙箱渲染；④ `M7-08` 新增 `ohos.permission.MICROPHONE`（`when: inuse`）并同步更新隐私声明与发布清单；⑤ `HM-F14e` Bots 拆为 `M7-11E`（核心）与 `M7-11F`（设置/5 连接器/Webhooks/分享）按序推进。
+- 原因：在已有稳定可编译/可签名首期基线上，集中推进核心功能对等，避免在尚未具备 Chat/Git/Files 等高频能力时反复消耗上架与真机收口周期；同时借自动化门禁与逐页偏差台账守住工程质量与视觉一致性。
+- 代价与风险：M7 周期较长且期间缺少真实桌面/真机端到端回归，可能积累细微协议 schema 或设备硬件（如麦克风/高帧率解码）偏差，须在 M7 结束后恢复 M6-03 前集中安排真实桌面与真机复测；新增 `MICROPHONE` 权限时须同步更新隐私声明与发布清单。
+- 受影响资料：`docs/plans/PLAN-M7.md`、`docs/PRD.md`、`docs/PLAN-ROADMAP.md`、`docs/design/README.md`、`docs/plans/PLAN-M6.md`、`CLAUDE.md`。
+- 正文同步情况：已同步上述全部 6 份文档与 `PLAN-M7.md` v0.2（2026-12-07）；`M7-01` 及全部 M7 任务保持未放行，待用户明确放行首项后执行。

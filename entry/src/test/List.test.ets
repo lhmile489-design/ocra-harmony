@@ -23,6 +23,8 @@ import relayMaintenanceTest from './RelayMaintenance.test';
 import notificationPolicyTest from './NotificationPolicy.test';
 import notificationPreferencesTest from './NotificationPreferences.test';
 import stateEdgeDetectorTest from './StateEdgeDetector.test';
+import m7FoundationTest from './M7Foundation.test';
+import fakeRpcRouterTest from './FakeRpcRouter.test';
 
 export default function testsuite() {
   localUnitTest();
@@ -50,4 +52,6 @@ export default function testsuite() {
   notificationPolicyTest();
   notificationPreferencesTest();
   stateEdgeDetectorTest();
+  m7FoundationTest();
+  fakeRpcRouterTest();
 }

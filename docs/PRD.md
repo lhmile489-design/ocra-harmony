@@ -1,8 +1,8 @@
-# 当前迭代产品需求文档：Orca 鸿蒙版首期
+# 当前迭代产品需求文档：Orca 鸿蒙版（首期 + M7 全量功能对等）
 
-> 状态：v0.3，2026-12-04 由 M1-01 细化 M1 范围（HM-F01 直连、HM-F02、HM-F03、HM-F16）；2026-12-05 M2-01 细化 HM-F04 终端会话；2026-12-05 M3-01 细化 HM-F15 与 HM-F02 韧性；2026-12-06 M4-01 细化 HM-F01 Relay 配对与 HM-F02 多路径切换；其余条目仍为草案。
-> 需求版本：v0.2。迭代名称：首期迁移（名称待定）。负责人：待确认。整理日期：2026-12-01，M1-01 更新 2026-12-04。
-> 产品总览见 [PRODUCT.md](../PRODUCT.md)，本文件只定义首期范围与规则；协议细节以 [API.md](API.md) 为准。
+> 状态：v0.4，2026-12-04 由 M1-01 细化 M1 范围（HM-F01 直连、HM-F02、HM-F03、HM-F16）；2026-12-05 M2-01 细化 HM-F04 终端会话；2026-12-05 M3-01 细化 HM-F15 与 HM-F02 韧性；2026-12-06 M4-01 细化 HM-F01 Relay 配对与 HM-F02 多路径切换；2026-12-06 M5-01 细化 HM-F05；2026-12-07 依据 [decisions.md](decisions.md) `D-009` 将 P1（5 组）与 P2（4 组）全部纳入 M7 需求并补充第 6A 节行为、约束与验收。
+> 需求版本：v0.4。迭代名称：首期迁移（M0–M6）+ 全量功能对等（M7）。负责人：待确认。整理日期：2026-12-01，最近更新：2026-12-07。
+> 产品总览见 [PRODUCT.md](../PRODUCT.md)，本文件定义首期与 M7 范围与规则；协议细节以 [API.md](API.md) 及主仓只读源码为准。
 
 ## 1. 背景、问题与依据
 
@@ -28,29 +28,30 @@
 
 ## 4. 本期范围、优先级与非目标
 
-下表“Android 现有能力”是迁移参照清单，来源为 `mobile.mdx` 与 `../../mobile/app/` 路由。首期交付按 D-002：HM-F01–F05、F15、F16；HM-F05 视推送网关结论（技术设计 R-05）可能降为 P1。
+下表“Android 现有能力”是迁移参照清单，来源为 `mobile.mdx` 与 `../../mobile/app/` 路由。首期（M0–M6）已按 D-002 交付 HM-F01–F05、F15、F16；依据 `D-009`（2026-12-07），P1（5 组）与 P2（4 组）全部纳入 **M7**，按 P1 → P2 顺序交付，详见 [PLAN-M7.md](plans/PLAN-M7.md)。
 
 | 编号 | Android 现有能力 | 主要路由（Android 版） | 优先级 | 本期是否交付 | 前置依赖 |
 | --- | --- | --- | --- | --- | --- |
-| HM-F01 | 引导、配对（配对码 / 二维码 / 深链接，Relay 与局域网） | `mobile-onboarding`、`pair`、`pair-scan`、`pair-confirm` | P0 | 是（**M1 只做直连**；Relay 配对 M4） | 加密与连接链路 |
-| HM-F02 | 主机列表、编辑主机名与地址、移除、连接状态与重连 | `index`、`h/[hostId]/edit`、`connection-log` | P0 | 是 | HM-F01 |
-| HM-F03 | 工作区列表与 agent 状态（跨主机汇总） | `h/[hostId]/index`、`group/[groupId]` | P0 | 是 | HM-F02 |
-| HM-F04 | 终端会话：查看回放、输入、快捷键行、Live 模式、选择复制 | `h/[hostId]/session/[worktreeId]`、`terminal-*` | P0 | 是（M2） | HM-F03，终端渲染方案 |
-| HM-F05 | 通知与状态提醒（agent 完成 / 需要输入） | `notifications`、`notification-opt-in` | P1（R-05 降级：前台提醒 + 本地通知；远程推送为条件任务） | 是（M5-02；M5-03 条件不执行） | R-05 结论（2026-12-06）：网关暂不支持鸿蒙 |
-| HM-F06 | Chat UI 会话视图、附件图片、斜杠命令、模型选择 | `session`（Chat 模式）、`native-chat-settings` | P1 | 否，后续里程碑 | HM-F04 |
-| HM-F07 | 语音输入 | `voice-settings` | P2 | 否，后续里程碑 | 麦克风权限、音频方案 |
-| HM-F08 | 源码管理：变更、暂存、提交、PR、Review | `source-control`、`pr`、`review` | P1 | 否，后续里程碑 | HM-F03 |
-| HM-F09 | 文件浏览与预览 | `files/[worktreeId]`、`files/preview` | P1 | 否，后续里程碑 | HM-F03 |
-| HM-F10 | 新建工作区（Smart / GitHub / Linear / GitLab / Branch / Name） | `new-workspace` | P1 | 否，后续里程碑 | HM-F02 |
-| HM-F11 | Agent 账号切换与用量 | `h/[hostId]/accounts` | P2 | 否，后续里程碑 | HM-F02 |
-| HM-F12 | Quick Commands、会话标签批量关闭 | `session` 内 | P1 | 否，后续里程碑 | HM-F04 |
-| HM-F13 | 浏览器视图（Web / Mobile） | `browser-settings`、`session` 内 | P2 | 否，后续里程碑 | 屏幕投射或 WebView 方案 |
-| HM-F14 | 任务、自动化、Agent 历史、MCP 服务器、Bots | `tasks`、`automations`、`agent-history`、`mcp`、`src/bots/` | P2 | 否，后续里程碑 | — |
-| HM-F15 | 设置：外观、终端字体与按键、语言、排障、关于、连接日志 | `settings`、`appearance-settings`、`troubleshoot*`、`about`、`connection-log` | P0 | 是（M3） | — |
-| HM-F16 | 协议版本不兼容拦截页 | 组件 `src/components/host-connection/ProtocolBlockScreen.tsx` | P0 | 是 | HM-F02 |
+| HM-F01 | 引导、配对（配对码 / 二维码 / 深链接，Relay 与局域网） | `mobile-onboarding`、`pair`、`pair-scan`、`pair-confirm` | P0 | 是（M1 直连 / M4 Relay，已完成） | 加密与连接链路 |
+| HM-F02 | 主机列表、编辑主机名与地址、移除、连接状态与重连 | `index`、`h/[hostId]/edit`、`connection-log` | P0 | 是（M1/M3/M4，已完成） | HM-F01 |
+| HM-F03 | 工作区列表与 agent 状态（跨主机汇总） | `h/[hostId]/index`、`group/[groupId]` | P0 | 是（M1，已完成） | HM-F02 |
+| HM-F04 | 终端会话：查看回放、输入、快捷键行、Live 模式、选择复制 | `h/[hostId]/session/[worktreeId]`、`terminal-*` | P0 | 是（M2，已完成） | HM-F03，终端渲染方案 |
+| HM-F05 | 通知与状态提醒（agent 完成 / 需要输入） | `notifications`、`notification-opt-in` | P1（R-05 降级：前台提醒 + 本地通知；远程推送为条件任务） | 是（M5-02 已完成；M5-03 条件不执行） | R-05 结论（2026-12-06）：网关暂不支持鸿蒙 |
+| HM-F06 | Chat UI 会话视图、附件图片、斜杠命令、模型选择 | `session`（Chat 模式）、`native-chat-settings` | P1 | **是（M7：M7-03A / M7-03B）** | M7-02 共享底座、HM-F04 |
+| HM-F07 | 语音输入 | `voice-settings`、`session` / 群聊听写 | P2 | **是（M7：M7-08）** | `MICROPHONE` 权限、M7-02、M7-03A |
+| HM-F08 | 源码管理：变更、暂存、提交、PR、Review | `source-control`、`pr`、`review`、`history` | P1 | **是（M7：M7-04A / M7-04B）** | M7-02、HM-F03 |
+| HM-F09 | 文件浏览与预览 | `files/[worktreeId]`、`files/preview/[worktreeId]` | P1 | **是（M7：M7-05A / M7-05B）** | M7-02、HM-F03（预览复用 M7-03B） |
+| HM-F10 | 新建工作区（Smart / GitHub / Linear / Jira / GitLab / Branch / Name） | `new-workspace`、`h/[hostId]/new-workspace` | P1 | **是（M7：M7-06）** | M7-02、HM-F02 |
+| HM-F11 | Agent 账号切换与用量 | `h/[hostId]/accounts`、首页“用量”Tab、会话 `/usage` | P2 | **是（M7：M7-09）** | M7-02、M7-03A、HM-F02 |
+| HM-F12 | Quick Commands、会话标签批量关闭 | `session` 内抽屉 | P1 | **是（批量关闭已于 M2 按 D-004 交付；Quick Commands 归 M7-07）** | M7-02、HM-F04 |
+| HM-F13 | 浏览器视图（Web / Mobile） | `browser-settings`、`session` 内 Browser 标签 | P2 | **是（M7：M7-10）** | M7-02 二进制帧通道 |
+| HM-F14 | 任务、自动化、Agent 历史、MCP 服务器、Bots | `tasks`、`automations`、`agent-history`、`mcp`、`group/[groupId]`、首页 Bots/自动化 Tab | P2 | **是（M7：M7-11A 至 M7-11F）** | M7-02、M7-03B/06/08/10 |
+| HM-F15 | 设置：外观、终端字体与按键、语言、排障、关于、连接日志 | `settings`、`appearance-settings`、`troubleshoot*`、`about`、`connection-log` | P0 | 是（M3，已完成） | — |
+| HM-F16 | 协议版本不兼容拦截页 | 组件 `src/components/host-connection/ProtocolBlockScreen.tsx` | P0 | 是（M1/M6，已完成） | HM-F02 |
 
-- P0 / P1 / P2 含义：待确认（建议：P0 为首个可用版本必需；P1 为功能对等的主要部分；P2 为后续增量）。
-- 明确不做（建议，待确认）：Android 专有能力，如 Google Play 安装来源检测、GitHub APK 自更新卡片。
+- P0 / P1 / P2 含义：P0 为首个可用版本必需（M0–M6 已交付）；P1 为高频对等核心功能（M7 前半段）；P2 为全量扩展工作台能力（M7 后半段）。
+- 明确不做：Android 专有能力（Google Play 安装来源检测、GitHub APK 自更新卡片、Google ML Kit GenAI / AICore）、桌面下发移动 Web 页面包（R-04，按 D-001）与后台远程云推送（M5-03，按 R-05/D-007）。
+- UI 与验证策略（D-009）：批次 1（B1-01 至 B1-22）继续以已审核设计稿为准；M7 的 P1/P2 新增与扩展页面以 `../../mobile/` 对应页面行为 + `DESIGN.md` 第 3 节令牌与 HDS 组件映射为准，逐页记录偏差；M7 期间严格保留单测/构建/Lint/卫生/CI 门禁，暂缓真机、真实桌面联调与 AGC 分发。
 - 多语言：Android 版支持 11 种语言；首期语言已定为**简体中文 + 英文 + 跟随系统**（2026-12-05），执行任务 M3-01（方案与资源化清单）/M3-02（资源化）。
 
 ## 5. 核心流程与页面清单
@@ -401,6 +402,102 @@
 | ok | 两个条件均不满足 | 正常进入工作区 |
 | status unreadable | `status.get` 失败/超时 | fail-open，不拦截；标记状态不可读 |
 
+## 6A. M7 全量功能对等需求（P1 + P2，D-009）
+
+以下 9 组能力自 2026-12-07 起纳入 M7 迭代，按 **P1 → P2** 顺序实施（详细 RPC、权限、存储与拆分任务编号见 [PLAN-M7.md](plans/PLAN-M7.md)）。全组共用 M7-02 底座能力（`rpc.staged-reply.v1` 32 MiB 续读、入站二进制业务帧分发、`clientCapabilities` 协商、按主机清理的草稿/查询缓存、系统图片与文件 Picker）。
+
+### HM-F06 Chat UI 会话视图、附件、斜杠命令与聊天设置（P1 · M7-03A / M7-03B）
+
+- **入口与页面**：扩展会话页同时支持 Chat 与 Terminal 标签；替换设置首页“聊天”占位进入 `native-chat-settings`。
+- **核心行为与规则**：
+  - 接入 `agentSession.*`（45 个核心方法）与旧终端聊天 `nativeChat.*` 回退：支持结构化消息流订阅、发送消息、停止生成、继续中断、排队消息的发送/编辑/排序/删除、离线队列、权限审批（批准/拒绝）、结构化问答、模型与思考强度/权限模式切换、对话回溯（`rewind`）与线程目标查看。
+  - 富内容渲染：Markdown（标题/列表/表格/代码块高亮与复制）、Mermaid 流程图、KaTeX 数学公式、以及 `::orca-visual` HTML 沙箱卡（ArkWeb 隔离、无同源权限、单视觉 ≤512 KiB、跟随浅深主题）。
+  - 附件与引用：通过鸿蒙系统 `PhotoViewPicker` / `DocumentViewPicker` 与剪贴板图片添加附件，图片自动缩放至最长边 ≤2000 px / ≤3.75 MiB（JPEG q=0.85），经 `agentSessionAttachment.*`（384 KiB raw 分片，单消息最多 20 图 / 64 MiB，手机选文件上限 18 MiB）或 `clipboard.*` 上传；支持 `@` 搜索文件与 `skills.discover` 选择 Skill。
+  - 斜杠命令：移动端支持 `/fork`、`/usage`、`/clear`、`/compact`（后两者在有待发附件时禁止且超时 ≥195 s）；`/resume`、`/side`、`/btw` 显式提示“仅桌面端支持”。
+  - 聊天设置：字号（11–24 pt，与会话内双指缩放联动写入 `orca:nativeChatText`）、字体（`system`/`serif`/`mono`）、行距（`compact`/`default`/`relaxed`）、默认以聊天模式打开（`orca:defaultSessionView`）与恢复默认。
+- **权限与存储**：无新增静态权限；键 `orca:defaultSessionView`、`orca:newAgentSurface`、`orca:nativeChatText`、`orca:nativeChatTabs:*` 与按主机清理的草稿/转录缓存（最近 8 会话 LRU）。
+- **验收**：Mock 与单测覆盖结构化消息流、队列、审批、问答、能力门控降级、附件分片/缩放/超限拒收、斜杠命令过滤、沙箱隔离与聊天设置持久化；构建/Lint/卫生/CI 全绿。
+
+### HM-F08 源码管理：变更、暂存、提交、Diff Review 与 PR（P1 · M7-04A / M7-04B）
+
+- **入口与页面**：工作区页与会话页进入源码管理页（变更 / 提交历史 / PR 三标签）与 Diff Review 逐行审查页。
+- **核心行为与规则**：
+  - Git 核心（`git.*` 34 个方法）：展示已暂存/未暂存/未跟踪/冲突分组，支持单文件与批量暂存/取消暂存、丢弃更改（二次确认）、提交、推/拉/Fetch/快进/切换分支/Rebase/Fork 同步、AI 生成与取消提交说明及 PR 字段、提交历史与分支对比、冲突按文件解决与继续/中止合并变基（旧宿主不支持时提示升级）。
+  - Diff Review 与 PR（`hostedReview.*` 4 个 + `github.*` 31 个 + `github.project.*` 2 个）：逐行语法高亮 Diff（24,000 字符 / 500 行上限防卡顿）、图片 Diff 对比、超限（`diff_too_large` / `tooLarge`）友好降级态、单行批注与草稿；PR 视图支持创建（校验 `getCreationEligibility` fail-closed，必要时先推分支再建并 `worktree.set` 关联）、取消关联（写 `suppressedGitHubPR` 防止自动重关联）、查看与重跑 Checks、评论/线程回复与 Resolve、编辑标题/状态/Draft/AutoMerge/Reviewers、合并与发起 AI 分诊。
+  - 安全语义：`git.commit`、`git.push`、`git.discard` 与所有 `github.*` 写操作在断线投递未知时严禁自动重放。
+- **权限与存储**：无新增权限；提交草稿与 Diff 批注草稿存 `DraftStore`（随主机移除清理），其余配置读自桌面 `settings.get`。
+- **验收**：单测与 Mock 覆盖变更/冲突/历史/Diff 超限降级/PR 全生命周期与非幂等禁重放守卫；构建/Lint/卫生/CI 全绿。
+
+### HM-F09 文件浏览、搜索、管理、多格式预览与受保护编辑（P1 · M7-05A / M7-05B）
+
+- **入口与页面**：工作区与会话页进入文件树页与统一预览/编辑页（覆盖 `worktree`、`terminalArtifact`、`chatAttachment` 三类来源及 `line`/`column` 定位）。
+- **核心行为与规则**：
+  - 浏览与变更（`files.*` 30 个方法）：优先 `files.readDir` 游标分页（旧宿主降级 `files.list`）、文件名搜索（`searchPaths`，上限 32）与内容搜索（门控 `files.mobile-content-search.v1`）；在宿主具备 `files.mobile-explorer-mutations.v1` 与 `files.mutation-ownership.v1` 时支持新建文件/目录、重命名、复制、永久删除（大目录 5 分钟超时 + 确认弹窗）；分片上传（`uploadBegin`/`saveChunk`/`uploadCommit`/`saveAbort`，384 KiB 片、18 MiB/文件上限，同名冲突提供保留两者/跳过）；下载后分享（384 KiB 分片、256 MiB 上限，末片后二次 `stat` 校验一致性）。
+  - 预览与受保护编辑：代码语法高亮（48,000 字符 / 3,000 段上限）、Markdown 预览与笔记标签（`markdown.readTab/saveTab`）、图片双指缩放、SVG 预览/源码、HTML 无脚本 ArkWeb 沙箱预览、音视频与 PDF 预览；受保护文本编辑经 `files.writeIfUnchanged`（带 `expectedSignature` 与 `requireLosslessUtf8: true`，单次 ≤720 KiB），含 `U+FFFD` 或被截断文件自动只读，保存失败与页面重载保留“恢复草稿/放弃/复制”条。
+- **权限与存储**：无新增静态权限（选文件走 `DocumentViewPicker`，下载分享仅用应用沙箱缓存并用完清理）；编辑草稿存 `DraftStore`。
+- **验收**：单测与 Mock 覆盖分页与降级、ownership 校验、分片上传与冲突、下载一致性校验、只读拦截与签名冲突、HTML 无脚本隔离与多格式预览；构建/Lint/卫生/CI 全绿。
+
+### HM-F10 新建工作区（P1 · M7-06）
+
+- **入口与页面**：首页悬浮 FAB `+`、主机工作区页新建按钮 → 多主机选择器（>1 主机时）→ 新建工作区流程页/半模态。
+- **核心行为与规则**：
+  - 支持选择项目与多主机“运行于（Run on）”执行目标；SSH 仓库在 `ssh.getState`/`ssh.connect` 就绪前阻断创建与 Agent 选择。
+  - 支持 **7 种来源模式**：`Smart`、`GitHub`、`Linear`、`Jira`、`GitLab`、`Branch`、`Name`；旧宿主缺少 `mobile.tasks.v1` 时自动收窄为 `Branch`/`Name`；支持剪贴板粘贴 GitHub/GitLab URL 与 `#编号` 自动识别解析。
+  - 高级选项：名称与分支覆盖、“复用已有分支 vs 创建新本地分支”开关（门控 `worktree.open-existing-branch.v2`）、Sparse Preset、Setup 脚本审查与信任确认（含 `worktree.runApprovedSetup`）、嵌入式“添加项目”（浏览服务器目录 / Clone / 创建项目，门控 `mobile.project-admission.v1`）。
+  - 幂等与超时：创建超时 `10 min`；仅当宿主支持 `worktree.create-idempotency.v1` 且在 50 s 窗口内允许带 `clientMutationId` 安全重试，无此能力严禁重试未知投递，`folderWorkspace.create` 永不自动重试。
+- **权限与存储**：无新增权限；创建后按 `orca:defaultSessionView` 打开会话页。
+- **验收**：单测与 Mock 覆盖 7 模式与降级、URL 粘贴解析、SSH 门禁、幂等窗口与禁重放、Setup 信任与项目接入；构建/Lint/卫生/CI 全绿。
+
+### HM-F12 Quick Commands（P1 · M7-07）
+
+- **说明**：原 `HM-F12` 中的“会话标签批量关闭”已于 M2 按 `D-004` 交付，M7-07 交付剩余的 Quick Commands 能力。
+- **入口与页面**：会话页内底部抽屉（`bindSheet`，含列表/搜索、编辑器、Agent 选择器 3 视图）；当宿主不具备 `terminal.quick-commands.v1` 时彻底隐藏入口。
+- **核心行为与规则**：
+  - 双向同步桌面配置（`settings.getTerminalQuickCommands` / `settings.updateTerminalQuickCommands`），展示当前仓库 Project 与 Global 分区及排序搜索；无仓库（`repoId === null`）时仅允许 Global。
+  - 启动语义：终端命令 `appendEnter: true` 时扁平化多行并以 `shell-ready` 启动执行，`false` 时插入不回车并提示“已插入”；Agent 提示词过滤不支持的 `stdin-after-start` Agent，按 `orca:defaultSessionView` 启动。
+  - 能力与上限：端侧声明 `terminal.quick-commands.long-prompts.v1` 与 `terminal.quick-commands.large-lists.v1`（旧宿主降级 6,000 字符与 40 条并提示更新；新宿主支持 256 KiB 提示词与大列表，标签 ≤80、终端文本 ≤4,000、整表 ≤`4 MiB - 128 KiB`）。删除须居中二次确认；列表解析返回 `null` 时 fail-closed 报错，严禁回退 `[]` 覆盖清空桌面配置。
+- **权限与存储**：无新增权限、无本地持久化（仅抽屉打开时懒加载，FIFO 串行写与失败回滚）。
+- **验收**：单测与 Mock 覆盖 3 项能力门控、全部字符/字节上限、fail-closed 防清空、FIFO 串行与回滚、启动参数构造；构建/Lint/卫生/CI 全绿。
+
+### HM-F07 语音输入与语音设置（P2 · M7-08）
+
+- **入口与页面**：替换设置首页“语音”占位进入 `voice-settings`；在 Chat / 终端 / 群聊 Composer 提供麦克风按钮、实时录音胶囊（音量电平条、取消/完成/重试）与桌面语音首次引导。
+- **核心行为与规则**：
+  - 音频采集：16 kHz 单声道 16-bit signed LE PCM（`@kit.AudioKit` `AudioCapturer`），录音期间保持亮屏，来电/切后台中断自动停止。
+  - 双轨转写：主路径为 **桌面端 RPC 流式转写**（`speech.dictation.{setup,start,chunk,finish,cancel}` 与 `speech.models.{list,download,delete}`，每片 ≤5 s / `160 KB` raw base64，单调 `seq`，≤4 在途并发，断线 30 s 宽限 / `960 KB` 缓冲）；端侧路径针对 API 26 `@kit.CoreSpeechKit`（仅支持 `zh-CN` 离线、单次 ≤60 s）按需可选启用，端侧失败时利用内存完整 PCM 缓存无缝回放给桌面转写或提供重试，不丢语音，不直接从手机访问云端 OpenAI API。
+- **权限与存储**：新增静态权限 `ohos.permission.MICROPHONE`（`inuse` 场景，同步更新隐私声明与发布清单）；偏好键 `orca:dictationEngine`（`automatic | phone | computer`，默认 `automatic`）；PCM 音频仅存内存、结束即释放。
+- **验收**：单测与 Mock 覆盖分片/并发/缓冲/失败回放/权限拒绝与中断逻辑、语音设置与模型管理；构建/Lint/卫生/CI 全绿（真机音质与 CoreSpeechKit 留后续真机复测）。
+
+### HM-F11 Agent 账号切换与用量（P2 · M7-09）
+
+- **入口与页面**：替换首页“用量”Tab 占位；主机账号页（`accounts`）；Chat 会话内 `/usage` 与 Antigravity 账号切换弹层。
+- **核心行为与规则**：
+  - 接入 `accounts.{list,subscribe,unsubscribe,selectClaude,selectCodex,selectCodexForTarget,selectData,renameClaude,renameCodex,consumeCodexResetCredit,hostSignIn*}`、`stats.summary`、`accounts.antigravity{List,Select}` 与 `agentSession.{accountUsage,cancelUsageLimitContinue}`。
+  - 支持按提供商分组展示（Claude、Codex 含 `host`/WSL 发行版目标作用域、OpenCode/Devin、Antigravity、其他只读用量桶），支持切换、重命名、宿主 OAuth/设备码登录（外链严格白名单 + 剪贴板复制）与消费 Codex 重置额度（二次确认锁定 `expectedScope`，快照异常 fail-closed 防误扣）。
+  - 联动 `orca:usagePercentageDisplay`（已用/剩余）与 60 s 本地倒计时；离线缓存落盘前强制剔除用量百分比（`withoutAccountUsage`），且仅展示连接后新鲜数据。
+- **权限与存储**：无新增权限；复用 `orca:usagePercentageDisplay`，账号列表缓存存 `QueryCacheStore`（无用量数值）。
+- **验收**：单测与 Mock 覆盖多提供商解码、WSL 作用域、缓存剔除与新鲜度守卫、Codex 重置额度 fail-closed 拦截与登录白名单；构建/Lint/卫生/CI 全绿。
+
+### HM-F13 浏览器视图与浏览器设置（P2 · M7-10）
+
+- **入口与页面**：替换设置首页“浏览器”占位进入 `browser-settings`；会话页内 Browser 标签体与终端/聊天链接打开方式弹层。
+- **核心行为与规则**：
+  - 架构与投屏协议：非本地 WebView 浏览，而是订阅桌面远程 Chromium 二进制帧流（`browser.screencast` / `ack` / `unsubscribe` / `viewport`），解析 16 字节二进制帧头（magic `0x62`、v1、opcode 1、JPEG/PNG、u32 LE `seq` 与 `metadataLength`）+ JSON 元数据 + 原始图像字节，用 `@kit.ImageKit` 直接解码为双缓冲 `PixelMap`（旧帧及时 `release()`），按帧序累计回 ack。
+  - 交互与导航：支持 `browser.{goto,back,forward,reload,stop,tabCreate,profileList}`、Web ↔ Mobile 视口切换（Mobile 模式传 `mobile: true` + `deviceScaleFactor: 2`）；支持点击（14 vp 容差）、550 ms 长按右键、70 ms 节流滚轮、双指缩放与平移、隐藏输入框中文 IME 组合态暂存与字素 diff 串行键盘输入；支持 JS 弹窗（accept/dismiss）、页面提示（外部跳转拦截 `orca:` scheme）、TLS 证书放行；收到 `browser_file_chooser_opened` 仅提示绝不重试。
+- **权限与存储**：无新增权限；偏好键 `orca:terminalLinkOpenMode`（`ask | orca-browser | phone-browser`，默认 `ask`）；视口模式（LRU 40）与帧缓冲仅驻留内存并在进后台时清空。
+- **验收**：单测与 Mock 覆盖二进制帧解码、累计 ack、触控坐标映射、IME 队列、外链 `orca:` 拦截与 `PixelMap` 释放；构建/Lint/卫生/CI 全绿。
+
+### HM-F14 任务、自动化、Agent 历史、MCP 服务器与 Bots（P2 · M7-11A 至 M7-11F）
+
+- **HM-F14a 任务（`M7-11A`）**：首页动态 Tab 补“任务”入口 + 主机任务页，覆盖 GitHub / GitLab / Linear / Jira（4 提供商）与 GitHub Projects v2 表格视图（96 个任务 RPC，门控 `mobile.tasks.v1`），支持筛选、详情、评论/附件、字段更新与基于任务一键新建工作区；`default-scope-host` 上的 `jira.connect`/`linear.connect`/`linear.selectWorkspace` 严格 fail-closed；缓存与评论/新建草稿存 `QueryCacheStore`/`DraftStore`。
+- **HM-F14b 自动化（`M7-11B`）**：替换首页“自动化”Tab 占位 + 主机自动化页，覆盖 `automation.{list,show,create,update,delete,runNow,runs}`，支持启停开关、立即运行、运行历史与详情、工作区/Bot 自动化 RRULE 编辑器、`expectedOwner` 前置校验与未受信任项目 Setup 钩子同意弹层；编辑草稿存 `DraftStore`。
+- **HM-F14c Agent 历史（`M7-11C`）**：工作区历史会话页，覆盖 `aiVault.*`（6 个）与 `agentSession.restart*`（4 个），支持 500 条虚拟列表与搜索、按桌面 OS（含 Windows/WSL）引用转义恢复为 Chat 或 CLI、跨 Agent Handoff 提示词生成复制与重启中断恢复横幅；无本地持久存储。
+- **HM-F14d MCP 服务器（`M7-11D`）**：主机 MCP 管理页 + Chat 会话内 `/mcp` 抽屉，覆盖 `mcpServers.*`（22 个）与 `agentSession.mcp`，支持列表/详情/增删改/JSON 与 CLI 粘贴导入预览/其他 Agent 文件发现与迁移/工作区与 Agent 绑定/粘贴回填式 OAuth 登录（60 s 长轮询与取消）/过期会话重启；密钥仅由执行主机托管，端侧不持久化不入日志。
+- **HM-F14e Bots（`M7-11E` 核心 + `M7-11F` 扩展）**：
+  - 核心（`M7-11E`）：替换首页 Bots Tab 与动态 Bots 区，支持离线降灰缓存（撤销/移除时按 `forgetKeptBots` 清理）、新建 Bot、Bot Home 会话与 Bot Panel（Items Owner 收件箱 / Chats 树 / Files）、Worker/Access/PairedServer 三类审批、多 Bot 群聊室（`group/[groupId]` 线程/`@`提及/附件/听写）与 `orca://bot/` 深链；偏好键 `orca.bots.chatFolds`。
+  - 扩展（`M7-11F`）：Bot 设置全量页（含 `PhotoViewPicker` + 原生 `512×512 PNG` 裁剪上传、模型/权限/Soul & Memory 历史撤销/Look-around/Tidy-up/工具管理）、5 类连接器（Slack/GitHub/Linear/Google/Composio，登录复用 HM-F13 宿主浏览器或手机浏览器+深链/粘贴回填）、Webhooks（日志/密钥默认掩码/轮换/暂停/删除）与 `orcaAccount.*` 分享发布。
+- **验收**：按 `M7-11A` 至 `M7-11F` 逐项通过对应单测、Mock 场景验收与 `G-BUILD`/`G-TEST`/`G-HYGIENE`/`G-LINT`/`G-CI` 全绿。
+
 ## 7. 业务对象与状态流转
 
 | 对象 | 当前状态及含义 | 事件与触发者 | 前置条件 | 下一状态 | 允许 / 禁止操作 |
@@ -489,9 +586,9 @@
 
 ## 13. 能力拆分与后续增量需求
 
-- 多个可独立交付能力的依赖与构建顺序先在 [技术设计.md](技术设计.md) 第 9 节确认。
-- 本期不做的能力记录为延后，不因写在第 4 节就自动获准实现。
+- 多个可独立交付能力的依赖与构建顺序先在 [技术设计.md](技术设计.md) 第 9 节与 [PLAN-M7.md](plans/PLAN-M7.md) 第 5 节确认。
+- 未经明确放行的任务不得自行启动，不因写入本文件即自动获准实施。
 
 | 变更标识 | 当前行为与依据版本 | 新行为与原因 | 必须保持不变的内容 | 验收与影响范围 | 状态 / 批准依据 |
 | --- | --- | --- | --- | --- | --- |
-| 尚无变更 | — | — | — | — | 未提议 |
+| CHG-M7-SCOPE | 原 v0.3 将 P1/P2（HM-F06 至 HM-F14）排在首期之外 | 按 D-009 暂停 M6-03 发布签收，将 P1 5 组与 P2 4 组纳入 M7 迭代，按 P1 → P2 顺序实施 | M0–M6 已交付 P0 能力、既有签名与发布准备产物（`c7e1ab0`）、质量门禁红线 | `PRD.md`、`PLAN-ROADMAP.md`、`PLAN-M7.md`、`PLAN-M6.md`、`design/README.md`、`CLAUDE.md` | 已采纳（D-009，2026-12-07；M7-01 待放行） |

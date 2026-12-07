@@ -68,6 +68,7 @@ export class LogicalRpcClient implements RpcClientContract {
   private migrating: boolean = false;
   private closed: boolean = false;
   private lastError: string = '';
+  private binaryHandler: ((bytes: Uint8Array) => void) | null = null;
 
   constructor(initial: RpcClientContract | null = null, path: LogicalPath = LogicalPath.NONE) {
     this.current = initial;
@@ -89,6 +90,28 @@ export class LogicalRpcClient implements RpcClientContract {
   isConnected(): boolean {
     const client: RpcClientContract | null = this.current;
     return !this.closed && !this.migrating && client !== null && client.isConnected();
+  }
+
+  onBinaryFrame(callback: ((bytes: Uint8Array) => void) | null): void {
+    this.binaryHandler = callback;
+    this.attachBinary(this.current);
+  }
+
+  private attachBinary(client: RpcClientContract | null): void {
+    if (client === null) {
+      return;
+    }
+    const handler = this.binaryHandler;
+    if (handler === null) {
+      client.onBinaryFrame(null);
+      return;
+    }
+    const generation: number = this.generation;
+    client.onBinaryFrame((bytes: Uint8Array): void => {
+      if (!this.closed && this.current === client && this.generation === generation) {
+        handler(bytes);
+      }
+    });
   }
 
   request(method: string, params?: Object, timeoutMs?: number): Promise<RpcResponse> {
@@ -252,6 +275,7 @@ export class LogicalRpcClient implements RpcClientContract {
     this.current = next;
     this.path = path;
     this.lastError = '';
+    this.attachBinary(next);
     this.subscriptions.forEach((subscription: LogicalSubscription): void => {
       const physicalId: string | undefined = assignments.get(subscription.id);
       subscription.physicalId = physicalId === undefined ? '' : physicalId;
@@ -259,6 +283,7 @@ export class LogicalRpcClient implements RpcClientContract {
     this.migrating = false;
     this.rejectPending(new LogicalClientCutoverError('migrate') as Error);
     if (previous !== null && previous !== next) {
+      previous.onBinaryFrame(null);
       previous.close();
     }
   }
@@ -271,6 +296,7 @@ export class LogicalRpcClient implements RpcClientContract {
     this.path = LogicalPath.NONE;
     this.rejectPending(new LogicalClientDisconnectedError(reason) as Error);
     if (client !== null) {
+      client.onBinaryFrame(null);
       client.close();
     }
   }
@@ -286,6 +312,7 @@ export class LogicalRpcClient implements RpcClientContract {
     this.current = null;
     this.path = LogicalPath.NONE;
     if (client !== null) {
+      client.onBinaryFrame(null);
       client.close();
     }
   }

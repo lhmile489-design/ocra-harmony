@@ -14,6 +14,7 @@ export class RpcRequestFrame {
 export class RpcErrorInfo {
   code: string = '';
   message: string = '';
+  data?: Object;
 }
 
 export class RpcResponse {
@@ -110,6 +111,10 @@ export function parseRpcFrame(text: string): RpcFrameParseResult {
     errorInfo.code = codeValue as string;
     const messageValue: Object = errorRecord['message'];
     errorInfo.message = typeof messageValue === 'string' ? messageValue as string : '';
+    const dataValue: Object = errorRecord['data'];
+    if (dataValue !== undefined && dataValue !== null && typeof dataValue === 'object') {
+      errorInfo.data = dataValue;
+    }
     response.error = errorInfo;
   }
   response.streaming = record['streaming'] === true;

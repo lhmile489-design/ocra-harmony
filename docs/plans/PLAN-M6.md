@@ -1,6 +1,6 @@
 # M6 实施计划：发布准备、全量回归与分发（收口里程碑）
 
-> 状态：**v0.3，2026-12-07 修订；M0–M5 已全部完成（基线提交 `188efe4`，CI Run `#47638536661` 通过）；已按用户已申请的 AGC 发布证书与 Debug 测试证书完成双轨外部签名接入；M6-01 已验收；M6-02 已完成（真实桌面/B1-14 真机转后续复测）；M6-03 进行中（2026-12-07 用户指示执行下一任务）。**
+> 状态：**v0.3，2026-12-07 更新；M0–M5 已全部完成（基线提交 `188efe4`）；M6-01 已验收；M6-02 已完成常规基线（真实桌面/B1-14 真机转后续复测）；M6-03 已完成发布准备与签名产物（提交 `c7e1ab0`，CI Run `#47745849909` 通过），现按 [decisions.md](../decisions.md) `D-009` 暂停（功能优先），M6 未签收，AGC 上传与发布收口待 M7 完成后恢复；所有发布准备与签名产物完整保留。**
 > 负责人：用户（审阅与放行、真机/真实桌面提供）；主会话 agent（编写提示词、复核交付）；外部执行 agent（按提示词执行）。
 > 全项目路线：[PLAN-ROADMAP.md](../PLAN-ROADMAP.md)。本文件只细化 M6，不另抄总路线。
 > 被迁移代码 `../../mobile/`、orca 主仓与 `../spikes/` 只读；本目录为 Git 仓库。
@@ -32,7 +32,7 @@ M6 **不再新增业务功能**；若回归中发现阻断级缺陷，单独记�
 - **前置依赖与授权状态**：
   - 已完成前置：M0–M5 全部验收。CI 基线说明：M5 代码提交 `ad96b2a` 因工作流并发取消规则（`concurrency: cancel-in-progress: true`）被紧随推送的文档基线提交 `188efe4` 自动取消；**包含全部 M5 代码与文档的 `188efe4` 已通过完整 CI（Run `#47638536661`，耗时 2m8s，本地单测 170/170、G-BUILD exit 0、G-HYGIENE 352 键一致）**。
   - 已完成拍板：第 7 节全部发布决策已按用户 2026-12-06 授权拍板并记入 [decisions.md](../decisions.md) `D-008`（用户可随时推翻）。
-  - **放行状态**：M6-01 已验收；M6-02 已完成（2026-12-07 用户指示进入下一任务；真实桌面/B1-14 真机列为后续复测）；M6-03 进行中；外部发布 / AGC 上传前需最终确认。
+  - **放行状态**：M6-01 已验收；M6-02 已完成常规基线（真实桌面/B1-14 真机列为后续复测）；**M6-03 已按 D-009 暂停（功能优先）且 M6 未签收**——AGC 上传、覆盖升级、真实桌面/B1-14 真机复测与发布签收全部挂起，既有发布准备与签名产物保留，下一阶段转入 [PLAN-M7.md](PLAN-M7.md)。
 
 ## 2. 前置资料与现状
 
@@ -64,7 +64,7 @@ M6 **不再新增业务功能**；若回归中发现阻断级缺陷，单独记�
 | --- | --- | --- | --- | --- | --- |
 | M6-01 | 发布配置、双轨签名、Release 隔离与合规收口：按修订后 D-008 保持 `bundleName: "com.example.ocraharmony"`（对齐已申请 `ocra-prodRelease.p7b`），更新 `vendor: "orca"`、中/英显示名 `Orca`、`versionName: "1.0.0"` / `versionCode: 1000000` / `buildVersion: "1"`、重做 Orca 分层图标；接入仓库外 `E:\WebApp\orca-harmony-keys\` 的 AGC Release 签名（`-p buildMode=release`，打 `.app`/`.hap`）并配套本地 Debug 调试签名（解锁 `hdc install` 与 `onDeviceTest`），证书密码绝不入库；用 `BuildProfile.DEBUG` 隔离 `SettingsPage` 长按入口与 `HomeFrame` 7 个探针路由；将 `backup_config.json` 改为 `allowToBackupRestore: false`；更新 B1-22 协议拦截页更新文案；产出 3+1 实际权限清单、隐私声明与首期发布说明 | M5 验收；D-008 修订已确认；用户明确放行 M6-01 | `AppScope/app.json5`、Orca 分层图标与 `string.json`（中/英）、`backup_config.json`、`BuildProfile.DEBUG` 隔离改动、`ProtocolBlockPage` 更新文案、`hvigorfile.ts` 外部签名动态注入、双轨签名构建命令回写 [README.md](../../README.md) 第 6 节、隐私与权限声明文档、[发布清单.md](../发布清单.md) §1/2/7 预填 | AGC Release 签名构建（`assembleHap` 与 `assembleApp` `-p buildMode=release`）成功产出正式签名包；Debug 签名包构建成功可解锁 `hdc install` 与 `onDeviceTest`；Release 包无法触发 `DevTools`/探针页，Debug 包仍可用探针；权限与隐私声明 100% 对应实际 3+1 权限；`check-ci-hygiene.mjs` 与 `git diff` 确认零证书/零密码入库；CI 全绿 | 已验收（2026-12-06 用户确认） |
 | M6-02 | 全量回归、IDE Lint、四条件与专项视觉验收、设备/真机冒烟：用签名包跑通 `hvigorw onDeviceTest`（`CryptoDevice`/`StorageDevice`/`TransportDevice`）；在 DevEco Studio 运行全工程 Code Linter（`G-LINT`）；逐项核销第 4 节 M0–M5 遗留清单（含真实桌面直连+Relay、短有效期测试凭据验证 Relay 轮换、设备通知权限/本地通知/角标/WantAgent/真实通知流、66 条人工英文文案校对）；按第 6.1 节明确口径完成批次 1 全页面四条件 + 专项抽样视觉验收；在模拟器+真实桌面（以及用户若提供的真机）完成全流程冒烟 | M6-01 验收 | M6-02 全量回归与视觉验收报告、证据目录 `docs/plans/evidence/m6-02/`、设备 hypium 与 IDE Code Linter 记录、英文文案校对记录、缺陷修复与复验记录 | `onDeviceTest` 全过；IDE `G-LINT` 零阻断错误；第 4 节遗留表与第 6.1 节视觉矩阵逐项有实际结果（通过 / 修复后通过 / 用户书面接受豁免）；常规回归项通过；真实桌面/B1-14 真机后续复测 | 已完成（含后续复测） |
-| M6-03 | AGC 内测分发、受控 CD 流水线与发布清单闭环：按 D-008 产出最终 AGC Release 签名 `.app`/`.hap` 及 SHA-256 校验值并按 AGC 邀测/内部测试渠道分发；落地受控 CD 流水线 `.github/workflows/release.yml`（严格遵守 [CLAUDE.md](../../CLAUDE.md) 第 8 节红线：Secrets 动态注入签名、`if: always()` 清理临时证书、仅受保护 Tag `v*` 或手动 `workflow_dispatch` 触发）；逐项填报并闭环 [发布清单.md](../发布清单.md) 第 1–7 节与回退手册；保留 AppGallery 公开上架增量清单（§6.2）供后续复用 | M6-02 验收 | 最终 AGC Release 签名 `.app`/`.hap` + SHA-256、`.github/workflows/release.yml`（及 Secrets 配置指引）、完整闭环的 [发布清单.md](../发布清单.md)、首期发布说明与回退方案、M6 结项记录 | [发布清单.md](../发布清单.md) 全部适用项有实测结论且不适用项说明原因；签名包全新安装与覆盖升级验证通过；CD 流水线符合安全红线且不泄漏凭据；回退方案清晰可执行；用户签收首期发布 | 进行中 |
+| M6-03 | AGC 内测分发、受控 CD 流水线与发布清单闭环：按 D-008 产出最终 AGC Release 签名 `.app`/`.hap` 及 SHA-256 校验值并按 AGC 邀测/内部测试渠道分发；落地受控 CD 流水线 `.github/workflows/release.yml`（严格遵守 [CLAUDE.md](../../CLAUDE.md) 第 8 节红线：Secrets 动态注入签名、`if: always()` 清理临时证书、仅受保护 Tag `v*` 或手动 `workflow_dispatch` 触发）；逐项填报并闭环 [发布清单.md](../发布清单.md) 第 1–7 节与回退手册；保留 AppGallery 公开上架增量清单（§6.2）供后续复用 | M6-02 验收 | 最终 AGC Release 签名 `.app`/`.hap` + SHA-256、`.github/workflows/release.yml`（及 Secrets 配置指引）、完整闭环的 [发布清单.md](../发布清单.md)、首期发布说明与回退方案、M6 结项记录 | [发布清单.md](../发布清单.md) 全部适用项有实测结论且不适用项说明原因；签名包全新安装与覆盖升级验证通过；CD 流水线符合安全红线且不泄漏凭据；回退方案清晰可执行；用户签收首期发布 | **已暂停（功能优先；准备产物保留，未签收）** |
 
 ## 4. M0–M5 遗留复测汇总（M6-02 逐项核销）
 
@@ -139,6 +139,7 @@ M6 **不再新增业务功能**；若回归中发现阻断级缺陷，单独记�
 | A-M6-01-RELEASE | 放行 `M6-01` 并按计划执行 | 用户 2026-12-06 回复“已全面更新，可以执行M6的计划了” | 仅 M6-01；M6-02 / M6-03 未放行 | M6-01 |
 | A-M6-02-RELEASE | 验收 M6-01 并放行 `M6-02` | 用户 2026-12-06 回复“任务已经完成 开始下一个任务” | 仅 M6-02；M6-03 未放行 | M6-02 |
 | A-M6-03-RELEASE | 验收 M6-02（真实桌面/B1-14 真机转后续复测）并执行 M6-03 | 用户 2026-12-07 回复“执行下一个任务” | 仅 M6-03 准备；AGC 上传 / 对外发布需再次确认 | M6-03 |
+| A-M6-03-PAUSE | 暂停 M6-03 发布验收与分发，M6 保持未签收，保留既有发布准备与签名产物，转向 M7 全量功能对等规划（D-009） | 用户 2026-12-07 指示暂停 M6-03 并编写 M7 计划 | AGC 上传、真实桌面/B1-14 真机、覆盖升级与发布签收暂不执行，待 M7 后恢复 | M6-03（暂停）、M7 |
 
 ## 9. M6-01 精确执行说明（放行后）
 
@@ -158,16 +159,16 @@ M6 **不再新增业务功能**；若回归中发现阻断级缺陷，单独记�
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | M6-01 | 完整交付：应用身份/图标、`backup_config`、`BuildProfile.DEBUG` 隔离、B1-22 AGC 文案、清理 `docs/key/` 残留、隐私与发布文档、`hvigorfile.ts` 外部双轨签名注入（Debug 签名 HAP + AGC Release 签名 HAP/APP） | 自查（双轨签名构建、未签名 CI 回归、170/170 单测、令牌、卫生与零秘密核查） | 无阻断；Debug 签名包设备安装、图标遮罩与 `onDeviceTest` 留 M6-02 在连机/模拟器下实跑 | Debug signed HAP (5.13 MB)、Release signed HAP (3.53 MB)、Release signed APP (1.96 MB) 均构建通过；`build-profile.json5` 零密码 | 3 | 审阅并确认验收 M6-01，决定是否放行 M6-02 | 已验收 |
 | M6-02 | 进行中：G-LINT 0 defects；`onDeviceTest` 15/15；签名包安装启动；视觉覆盖 21 页；3 项视觉问题已修复；字号跟随系统已补；320 vp 已覆盖 B1-10/B1-11；B1-01 设计稿资源级比对通过；中英文里程碑占位已清理；66 条英文语义校对完成（5 处术语修正）；B1-14 正常态转真机补测 | 自查 | lint 1、Preferences 上下文 1、视觉 3 已修复；Debug 视觉入口已加；320 容器已恢复；占位与英文术语已修 | 证据 `docs/plans/evidence/m6-02/`；详见 [visual-report.md](../plans/evidence/m6-02/visual-report.md) | 11 | 待真实桌面、B1-14 真机 | 已完成（含后续复测） |
-| M6-03 | 进行中：release.yml、最终 AGC Release 签名 HAP/APP（SHA 记录）、发布清单预填、回退方案 | 自查（本地签名构建、YAML / 卫生检查） | 无阻断；AGC 上传 / 覆盖升级 / 真实桌面 / B1-14 待闭环 | HAP 3,541,709 B / APP 1,966,537 B；SHA 见 [首期发布说明](../首期发布说明.md)；`release.yml` 已写入；CI Run #47745849909 通过；release.yml 运行待 Secrets | 1 | 待用户配置 Secrets / AGC 上传并签收 | 进行中 |
+| M6-03 | 已暂停（产物保留）：release.yml、最终 AGC Release 签名 HAP/APP（SHA 记录）、发布清单预填、回退方案 | 自查（本地签名构建、YAML / 卫生检查） | 无阻断；AGC 上传 / 覆盖升级 / 真实桌面 / B1-14 均按 D-009 暂缓未闭环 | HAP 3,541,709 B / APP 1,966,537 B；SHA 见 [首期发布说明](../首期发布说明.md)；`release.yml` 已写入；提交 `c046628`/`c7e1ab0` CI 全绿 | 1 | M6 未签收；待 M7 完成后再决定恢复收口与 AGC 上传 | **已暂停（未签收，产物保留）** |
 
 ## 11. 恢复入口与账本
 
 ### 下次会话先读
 
-- 当前里程碑：M6 计划 v0.3 与修订版 D-008 已确认（本文件）；AGC 发布证书已移至仓库外 `E:\WebApp\orca-harmony-keys\`；M0–M5 已全部验收（基线 `188efe4`，CI Run `#47638536661` 通过；注：`ad96b2a` 被并发取消，`188efe4` 含全部 M5 代码与文档并通过 CI）。
-- 当前任务：`M6-03` 进行中（用户 2026-12-07“执行下一个任务”）。M6-02 已完成：G-LINT 0 defects、`onDeviceTest` 15/15、视觉 21 页 + 320/字号/英文校对；真实桌面直连/Relay/通知流与 B1-14 真机列为后续复测，最终发布前需闭环或书面豁免。M6-03 已完成：受控 `.github/workflows/release.yml`、最终 AGC Release 签名 HAP/APP + SHA-256、发布清单预填、回退方案；本地 `SignHap`/`SignApp` exit 0；CI Run #47745849909 通过（lint + Windows 单测/构建）。AGC 上传/覆盖升级/真实桌面/B1-14 真机待用户与后续复测。
-- 文件基线：代码提交 `c046628`（CI Run #47745849909 通过）；本文档基线提交记录 M6-03 收尾状态；M6-03 的 AGC 上传、覆盖升级、真实桌面/B1-14 真机仍待用户/后续复测。
-- 待用户处理：配置 GitHub Secrets（7 个，含 `ORCA_RELEASE_MATERIAL_ZIP_BASE64`）与 `release` environment / required reviewers；在 AGC 上传签名 `.app` 并生成内测链接；提供真实桌面配对码 / B1-14 真机；完成最终签收。
+- 当前里程碑：**M6 已按 `D-009` 暂停（功能优先）且未签收**，已切换至 **M7（计划已确认）**（[PLAN-M7.md](PLAN-M7.md) v0.2，`M7-01` 未放行）。
+- M6 保留现状：M6-01 已验收；M6-02 已完成常规基线（G-LINT 0 defects、`onDeviceTest` 15/15、视觉 21 页 + 320/字号/英文校对）；M6-03 已完成受控 `.github/workflows/release.yml`、最终 AGC Release 签名 HAP/APP + SHA-256、发布清单预填与回退方案（基线提交 `c046628` 与 `c7e1ab0` 已推送，CI 全绿）。
+- 暂缓项（待 M7 完成后恢复 M6-03 时闭环）：GitHub Secrets 与 `release` environment 配置、AGC 上传 `.app` 与覆盖升级验证、真实桌面直连/Relay/通知流与 B1-14 真机复测、最终发布签收。
+- 下一步恢复入口：请阅读 [PLAN-M7.md](PLAN-M7.md) 第 8、9、11 节。
 
 | 时间 | 任务与状态变化 | 文件 / 交接产物 | 验证与证据 | 亲测状态与用户反馈 | 候选下一任务 |
 | --- | --- | --- | --- | --- | --- |
@@ -195,6 +196,7 @@ M6 **不再新增业务功能**；若回归中发现阻断级缺陷，单独记�
 | 2026-12-07 | M6-03 发布准备：release.yml + 最终 AGC Release 签名 HAP/APP + SHA + 发布清单/回退方案 | `.github/workflows/release.yml`、[发布清单.md](../发布清单.md)、[首期发布说明.md](../首期发布说明.md)、[回退方案.md](../回退方案.md)、[README.md](../../README.md)、本文件 | 本地 `SignHap`/`SignApp` exit 0；HAP 3,541,709 B SHA `5813585409f467a8d86a7b2f7c5f47fd68aa96f43042a3ce4339f4e2b8c55854`；APP 1,966,537 B SHA `83205abc59dca3858e9e1c7c80632a2b74f27d281302e49110f8a20577f859a7`；BuildProfile `DEBUG=false`；HM-HYGIENE 通过 | 待用户配置 Secrets / AGC 上传 / 签收 | M6-03 收尾 |
 | 2026-12-07 | 提交并推送 M6 代码与发布准备（`c046628`）；CI Run #47745849909 通过 | 提交 `c046628`；本文件；[发布清单.md](../发布清单.md) | `Design Tokens & Hygiene` success；`HarmonyOS Unit Test & Unsigned HAP Build` success（2m51s） | 用户指示提交推送；M6-02 未亲测 | M6-03 收尾（AGC / 签收） |
 | 2026-12-06 | 模拟器后台 1 小时窗口到期停止；正常包已安装，应用数据保留 | 本文件 | 后台任务 `bmszvjj0m` 到期被杀；`hdc` 设备离线；重启命令见 README `HM-EMULATOR` | 待用户决定是否继续重启 | M6-02 续 |
+| 2026-12-07 | 提交并推送 M6 文档基线（`c7e1ab0`），两轮 CI 全绿；依据 `D-009` 暂停 M6-03（M6 未签收，发布准备与签名产物完整保留），建立并确认 `PLAN-M7.md` v0.2 | 提交 `c7e1ab0`；本文件；[decisions.md](../decisions.md) `D-009`、[PLAN-M7.md](PLAN-M7.md)、[PLAN-ROADMAP.md](../PLAN-ROADMAP.md)、[PRD.md](../PRD.md)、[design/README.md](../design/README.md)、[CLAUDE.md](../../CLAUDE.md) | `c7e1ab0` 已同步远端且 CI 全绿；M6-03 产物原样保留，AGC 上传/真机/真实桌面/签收暂缓；`A-M7-PLAN` 已确认 | 用户决定功能优先转向 M7 并确认全部建议决策 | M7-01（未放行，见 PLAN-M7） |
 
 ## 12. 阶段交接
 

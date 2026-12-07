@@ -76,6 +76,9 @@ class MaintenanceFakeClient implements RpcClientContract {
   isConnected(): boolean {
     return true;
   }
+
+  onBinaryFrame(callback: ((bytes: Uint8Array) => void) | null): void {
+  }
 }
 
 function okResponse(result: Object): RpcResponse {

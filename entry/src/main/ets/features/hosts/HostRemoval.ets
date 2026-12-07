@@ -6,6 +6,8 @@
 import { HostCatalogStore } from '../../core/store/HostCatalogStore';
 import { KeyValueStore } from '../../core/store/KeyValueStore';
 import { RelayCredentialStore } from '../../core/store/RelayCredentialStore';
+import { DraftStore } from '../../core/store/DraftStore';
+import { QueryCacheStore } from '../../core/store/QueryCacheStore';
 
 export const PENDING_HOST_CLEANUP_KEY: string = 'orca:pending-host-credential-cleanups';
 
@@ -56,6 +58,8 @@ export async function removeHostWithIntent(
   if (relay !== null) {
     await relay.removeHostRelayData(hostId);
   }
+  await new DraftStore(kv).clearHost(hostId);
+  await new QueryCacheStore(kv).clearHost(hostId);
   await hosts.removeHost(hostId);
   const remaining: string[] = pending.filter((id: string): boolean => id !== hostId);
   await writePending(kv, remaining);
@@ -77,6 +81,8 @@ export async function retryPendingHostCleanups(
       if (relay !== null) {
         await relay.removeHostRelayData(pending[i]);
       }
+      await new DraftStore(kv).clearHost(pending[i]);
+      await new QueryCacheStore(kv).clearHost(pending[i]);
       await hosts.removeHost(pending[i]);
     } catch (error) {
       remaining.push(pending[i]);

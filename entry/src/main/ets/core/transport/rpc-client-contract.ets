@@ -14,6 +14,8 @@ export interface RpcClientContract {
     timeoutMs?: number
   ): string;
   unsubscribe(id: string): void;
+  /** 注册/注销入站明文二进制帧回调（终端/附件/浏览器画面等共用）。 */
+  onBinaryFrame(callback: ((bytes: Uint8Array) => void) | null): void;
   close(): void;
   isConnected(): boolean;
 }
