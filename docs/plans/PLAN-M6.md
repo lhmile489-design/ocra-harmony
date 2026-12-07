@@ -158,15 +158,15 @@ M6 **不再新增业务功能**；若回归中发现阻断级缺陷，单独记�
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | M6-01 | 完整交付：应用身份/图标、`backup_config`、`BuildProfile.DEBUG` 隔离、B1-22 AGC 文案、清理 `docs/key/` 残留、隐私与发布文档、`hvigorfile.ts` 外部双轨签名注入（Debug 签名 HAP + AGC Release 签名 HAP/APP） | 自查（双轨签名构建、未签名 CI 回归、170/170 单测、令牌、卫生与零秘密核查） | 无阻断；Debug 签名包设备安装、图标遮罩与 `onDeviceTest` 留 M6-02 在连机/模拟器下实跑 | Debug signed HAP (5.13 MB)、Release signed HAP (3.53 MB)、Release signed APP (1.96 MB) 均构建通过；`build-profile.json5` 零密码 | 3 | 审阅并确认验收 M6-01，决定是否放行 M6-02 | 已验收 |
 | M6-02 | 进行中：G-LINT 0 defects；`onDeviceTest` 15/15；签名包安装启动；视觉覆盖 21 页；3 项视觉问题已修复；字号跟随系统已补；320 vp 已覆盖 B1-10/B1-11；B1-01 设计稿资源级比对通过；中英文里程碑占位已清理；66 条英文语义校对完成（5 处术语修正）；B1-14 正常态转真机补测 | 自查 | lint 1、Preferences 上下文 1、视觉 3 已修复；Debug 视觉入口已加；320 容器已恢复；占位与英文术语已修 | 证据 `docs/plans/evidence/m6-02/`；详见 [visual-report.md](../plans/evidence/m6-02/visual-report.md) | 11 | 待真实桌面、B1-14 真机 | 已完成（含后续复测） |
-| M6-03 | 进行中：release.yml、最终 AGC Release 签名 HAP/APP（SHA 记录）、发布清单预填、回退方案 | 自查（本地签名构建、YAML / 卫生检查） | 无阻断；AGC 上传 / 覆盖升级 / 真实桌面 / B1-14 待闭环 | HAP 3,541,709 B / APP 1,966,537 B；SHA 见 [首期发布说明](../首期发布说明.md)；`release.yml` 已写入；GitHub 运行待 Secrets | 1 | 待用户配置 Secrets / AGC 上传并签收 | 进行中 |
+| M6-03 | 进行中：release.yml、最终 AGC Release 签名 HAP/APP（SHA 记录）、发布清单预填、回退方案 | 自查（本地签名构建、YAML / 卫生检查） | 无阻断；AGC 上传 / 覆盖升级 / 真实桌面 / B1-14 待闭环 | HAP 3,541,709 B / APP 1,966,537 B；SHA 见 [首期发布说明](../首期发布说明.md)；`release.yml` 已写入；CI Run #47745849909 通过；release.yml 运行待 Secrets | 1 | 待用户配置 Secrets / AGC 上传并签收 | 进行中 |
 
 ## 11. 恢复入口与账本
 
 ### 下次会话先读
 
 - 当前里程碑：M6 计划 v0.3 与修订版 D-008 已确认（本文件）；AGC 发布证书已移至仓库外 `E:\WebApp\orca-harmony-keys\`；M0–M5 已全部验收（基线 `188efe4`，CI Run `#47638536661` 通过；注：`ad96b2a` 被并发取消，`188efe4` 含全部 M5 代码与文档并通过 CI）。
-- 当前任务：`M6-03` 进行中（用户 2026-12-07“执行下一个任务”）。M6-02 已完成：G-LINT 0 defects、`onDeviceTest` 15/15、视觉 21 页 + 320/字号/英文校对；真实桌面直连/Relay/通知流与 B1-14 真机列为后续复测，最终发布前需闭环或书面豁免。M6-03 已完成：受控 `.github/workflows/release.yml`、最终 AGC Release 签名 HAP/APP + SHA-256、发布清单预填、回退方案；本地 `SignHap`/`SignApp` exit 0。AGC 上传/覆盖升级/真实桌面/B1-14 真机待用户与后续复测。
-- 文件基线：Git `main` 位于 `188efe4`；M6 计划、D-008、安全守卫加固、M6-01/M6-02 全部改动及 M6-03 新增文件（`release.yml`、回退方案、发布说明/清单）尚未提交。
+- 当前任务：`M6-03` 进行中（用户 2026-12-07“执行下一个任务”）。M6-02 已完成：G-LINT 0 defects、`onDeviceTest` 15/15、视觉 21 页 + 320/字号/英文校对；真实桌面直连/Relay/通知流与 B1-14 真机列为后续复测，最终发布前需闭环或书面豁免。M6-03 已完成：受控 `.github/workflows/release.yml`、最终 AGC Release 签名 HAP/APP + SHA-256、发布清单预填、回退方案；本地 `SignHap`/`SignApp` exit 0；CI Run #47745849909 通过（lint + Windows 单测/构建）。AGC 上传/覆盖升级/真实桌面/B1-14 真机待用户与后续复测。
+- 文件基线：代码提交 `c046628`（CI Run #47745849909 通过）；本文档基线提交记录 M6-03 收尾状态；M6-03 的 AGC 上传、覆盖升级、真实桌面/B1-14 真机仍待用户/后续复测。
 - 待用户处理：配置 GitHub Secrets（7 个，含 `ORCA_RELEASE_MATERIAL_ZIP_BASE64`）与 `release` environment / required reviewers；在 AGC 上传签名 `.app` 并生成内测链接；提供真实桌面配对码 / B1-14 真机；完成最终签收。
 
 | 时间 | 任务与状态变化 | 文件 / 交接产物 | 验证与证据 | 亲测状态与用户反馈 | 候选下一任务 |
@@ -193,6 +193,7 @@ M6 **不再新增业务功能**；若回归中发现阻断级缺陷，单独记�
 | 2026-12-06 | 66 条英文语义校对完成：配对/引导/协议/主机编辑约 73 键逐条审阅 | `entry/src/main/resources/en_US/element/string.json`、`docs/plans/evidence/m6-02/visual-report.md` | B1-02 英文步骤 1 与设计稿逐字一致；主机编辑页 5 处 Host→Computer（`Computer removed`、`Remove computer?`、`Remove computer`、`Computer did not provide version info`、`Computer not found`）；无中文字符/里程碑占位；JSON/Hygiene 通过；签名包重建安装 | 未亲测 | M6-02 续（真实桌面/B1-14 真机） |
 | 2026-12-07 | 用户指示“执行下一个任务”；M6-02 按当前交付收口（真实桌面/B1-14 真机后续复测），M6-03 放行并开始 | 本文件 | M6-02 视觉/设备/英文校对完成；M6-03 进入发布准备 | 用户指示继续；M6-02 未亲测 | M6-03 进行中 |
 | 2026-12-07 | M6-03 发布准备：release.yml + 最终 AGC Release 签名 HAP/APP + SHA + 发布清单/回退方案 | `.github/workflows/release.yml`、[发布清单.md](../发布清单.md)、[首期发布说明.md](../首期发布说明.md)、[回退方案.md](../回退方案.md)、[README.md](../../README.md)、本文件 | 本地 `SignHap`/`SignApp` exit 0；HAP 3,541,709 B SHA `5813585409f467a8d86a7b2f7c5f47fd68aa96f43042a3ce4339f4e2b8c55854`；APP 1,966,537 B SHA `83205abc59dca3858e9e1c7c80632a2b74f27d281302e49110f8a20577f859a7`；BuildProfile `DEBUG=false`；HM-HYGIENE 通过 | 待用户配置 Secrets / AGC 上传 / 签收 | M6-03 收尾 |
+| 2026-12-07 | 提交并推送 M6 代码与发布准备（`c046628`）；CI Run #47745849909 通过 | 提交 `c046628`；本文件；[发布清单.md](../发布清单.md) | `Design Tokens & Hygiene` success；`HarmonyOS Unit Test & Unsigned HAP Build` success（2m51s） | 用户指示提交推送；M6-02 未亲测 | M6-03 收尾（AGC / 签收） |
 | 2026-12-06 | 模拟器后台 1 小时窗口到期停止；正常包已安装，应用数据保留 | 本文件 | 后台任务 `bmszvjj0m` 到期被杀；`hdc` 设备离线；重启命令见 README `HM-EMULATOR` | 待用户决定是否继续重启 | M6-02 续 |
 
 ## 12. 阶段交接
