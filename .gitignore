@@ -10,7 +10,11 @@
 /.clang-tidy
 **/.test
 /.appanalyzer
+/orca_store
 # signing material (never commit)
+/docs/key/
+/docs/keys/
+**/material/
 *.p12
 *.p7b
 *.cer

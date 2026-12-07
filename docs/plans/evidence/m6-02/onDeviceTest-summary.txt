@@ -1,0 +1,9 @@
+12-06 22:20:45.319  6802  6802 I A03d00/JSAPP: [Hypium][suite start]ActsAbilityTest
+12-06 22:20:45.321  6802  6802 I A03d00/JSAPP: [suite end] ActsAbilityTest consuming 1 ms
+12-06 22:20:45.321  6802  6802 I A03d00/JSAPP: [Hypium][suite start]cryptoDevice
+12-06 22:20:46.736  6802  6802 I A03d00/JSAPP: [suite end] cryptoDevice consuming 1411 ms
+12-06 22:20:46.737  6802  6802 I A03d00/JSAPP: [Hypium][suite start]storageDevice
+12-06 22:20:48.804  6802  6802 I A03d00/JSAPP: [suite end] storageDevice consuming 2056 ms
+12-06 22:20:48.805  6802  6802 I A03d00/JSAPP: [Hypium][suite start]transportDevice
+12-06 22:20:50.106  6802  6802 I A03d00/JSAPP: [suite end] transportDevice consuming 1300 ms
+12-06 22:20:50.112  6802  6802 I A03d00/JSAPP: OHOS_REPORT_RESULT: stream=Tests run: 15, Failure: 0, Error: 0, Pass: 15, Ignore: 0

@@ -145,7 +145,7 @@ function checkTrackedSensitiveFiles() {
   } catch {
     return;
   }
-  const forbidden = /(^|\/)(local\.properties|.*\.(p12|p7b|cer|csr|jks|keystore))$/i;
+  const forbidden = /(^|\/)(local\.properties|docs\/keys?\/.*|.*\.(p12|p7b|cer|csr|jks|keystore))$/i;
   for (const line of output.split(/\r?\n/)) {
     const file = line.trim();
     if (file && forbidden.test(file)) {

@@ -114,7 +114,7 @@
     },
     {
       "name": "hosts_new_workspace_later",
-      "value": "Creating workspaces will be available in M2"
+      "value": "Creating workspaces will be available in a future version"
     },
     {
       "name": "hosts_pinned",
@@ -166,7 +166,7 @@
     },
     {
       "name": "agents_new_workspace_later",
-      "value": "Creating workspaces will be available in M2"
+      "value": "Creating workspaces will be available in a future version"
     },
     {
       "name": "agents_computer_offline",
@@ -266,7 +266,7 @@
     },
     {
       "name": "m3_004",
-      "value": "New features will be available in M1-06"
+      "value": "New features will be available in a future version"
     },
     {
       "name": "m3_005",
@@ -278,7 +278,7 @@
     },
     {
       "name": "m3_007",
-      "value": "Computer"
+      "value": "Computers"
     },
     {
       "name": "m3_008",
@@ -286,7 +286,7 @@
     },
     {
       "name": "m3_009",
-      "value": "Host screen will be available in M1-05"
+      "value": "This feature will be available in a future version"
     },
     {
       "name": "m3_010",
@@ -310,7 +310,7 @@
     },
     {
       "name": "m3_015",
-      "value": "Host removed"
+      "value": "Computer removed"
     },
     {
       "name": "m3_016",
@@ -330,7 +330,7 @@
     },
     {
       "name": "m3_020",
-      "value": "Network diagnostics will be available in M2"
+      "value": "Network diagnostics will be available in a future version"
     },
     {
       "name": "m3_021",
@@ -342,7 +342,7 @@
     },
     {
       "name": "m3_023",
-      "value": "Remove host?"
+      "value": "Remove computer?"
     },
     {
       "name": "m3_024",
@@ -370,7 +370,7 @@
     },
     {
       "name": "m3_030",
-      "value": "Reconnect will be added in M1-05"
+      "value": "Reconnect will be available in a future version"
     },
     {
       "name": "m3_031",
@@ -390,7 +390,7 @@
     },
     {
       "name": "m3_035",
-      "value": "M1-06 will connect here"
+      "value": "Available here in a future version"
     },
     {
       "name": "m3_036",
@@ -414,7 +414,7 @@
     },
     {
       "name": "m3_041",
-      "value": "Host did not provide version info"
+      "value": "Computer did not provide version info"
     },
     {
       "name": "m3_042",
@@ -422,11 +422,11 @@
     },
     {
       "name": "m3_043",
-      "value": "Remove Host"
+      "value": "Remove computer"
     },
     {
       "name": "m3_044",
-      "value": "Host not found"
+      "value": "Computer not found"
     },
     {
       "name": "m3_045",
@@ -486,7 +486,7 @@
     },
     {
       "name": "m3_059",
-      "value": "Update channel will be available in M6"
+      "value": "Open AppGallery or your AGC beta invite link to install the latest version."
     },
     {
       "name": "m3_060",
@@ -494,7 +494,7 @@
     },
     {
       "name": "m3_061",
-      "value": "This host requires a newer Orca Mobile. Update Orca Mobile from AppGallery, then reconnect this host."
+      "value": "This host requires a newer Orca Mobile. Update Orca Mobile from AppGallery (AGC testing channel), then reconnect this host."
     },
     {
       "name": "m3_062",
@@ -782,7 +782,7 @@
     },
     {
       "name": "m3_133",
-      "value": "Terminal settings will be available in M3"
+      "value": "Terminal settings will be available in a future version"
     },
     {
       "name": "m3_134",

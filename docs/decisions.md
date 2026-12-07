@@ -147,3 +147,26 @@
 - 代价与风险：应用未打开/后台时收不到通知；`onlyWhenDesktopAway` 在旧宿主降级模式不可用；后续网关支持鸿蒙时需重新规划 M5-03 并更新文案/发布说明。
 - 受影响资料：PRD HM-F05、API §2.11、数据库设计 §3.3、技术设计 §2.2/§4.9/§7、PLAN-M5。
 - 正文同步情况：上述章节已按本方案写入（2026-12-06）；用户 2026-12-06 确认 M5-01 与 D-007，状态改为已采纳。
+
+### D-008：M6 发布渠道、正式应用身份、签名/CD、调试隔离与验收口径（已采纳，2026-12-06 修订）
+
+- 日期与状态：2026-12-06，**已采纳**（用户 2026-12-06 授权拍板，并在申请 AGC 发布证书后确认按建议修订；用户可随时推翻）。
+- 背景与需要解决的问题：M0–M5 已全部完成，进入 M6 发布准备前需定稿分发渠道、包名/名称/图标/版本号、签名与 CD 策略、7 个开发探针页的 Release 处置、真机冒烟与 7 天轮换窗口验证口径，以及 `backup_config.json` 与目录名拼写。随后用户已在 AGC 完成发布证书申请（`ocra-prodRelease.p7b` 绑定 `com.example.ocraharmony`、`type: release`、`app-distribution-type: app_gallery`，有效期 2026-12-06 至 2029-12-06），需将包名与分发/签名方案与已申请证书对齐。
+- 已知事实与约束：
+  - 已申请的 AGC 发布证书材料已安全迁移至仓库外目录 `E:\WebApp\orca-harmony-keys\`（`.gitignore` 与 `tools/check-ci-hygiene.mjs` 已加固 `/docs/key/` 禁入库守卫）。
+  - HarmonyOS 签名强校验 `AppScope/app.json5` 的 `bundleName` 与 `.p7b` 的 `bundle-name`（`com.example.ocraharmony`）一致；且 `release` + `app_gallery` Profile 产出正式发布 `.app`/`.hap`（供 AGC 邀测或 AppGallery 分发），**不能直接用于 `hdc install` 调试安装或运行 `hvigorw onDeviceTest`**，设备调试与 `onDeviceTest` 需另配 Debug 调试签名。
+  - `AppScope/app.json5` 当前为 `vendor: "example"`、`versionCode: 1000000`、`versionName: "1.0.0"`、`buildVersion: "1"`，`app_name: "ocraHarmony"`；`AppScope/resources/base/media/` 现有分层图标为 12-01 DevEco 默认模板资源，非 Orca 图标。
+  - 构建产物已自动生成 `BuildProfile.ets`（含 `DEBUG`、`BUILD_MODE_NAME` 等常量）；`module.json5` 实际仅声明 3 项静态权限（`INTERNET`、`GET_NETWORK_INFO`、`CAMERA`），通知为运行时 `NotificationKit` 授权；`backup_config.json` 当前 `allowToBackupRestore: true`；R-05 已按 D-007 降级为无后台云推送。
+  - 当前尚未连接物理鸿蒙真机；Relay 线上凭据默认 30 天有效期，自然测试无法进入 7 天轮换窗口。
+- 采纳内容：
+  1. **分发渠道与双轨签名**：首期基于已申请的 AGC `app_gallery` Release 证书走 **AGC 邀测 / 内部测试分发**（产出正式签名 `.app`/`.hap`，后续补齐公网隐私 URL/商店素材/资质后可直接提审 AppGallery）；同时为模拟器/真机调试与 `hvigorw onDeviceTest` 配套本地 **Debug 调试签名**（DevEco 自动签名或 AGC Debug Profile）。B1-22 协议拦截页更新文案/链接按 AGC 分发口径编写。
+  2. **应用身份与版本**：`bundleName` 沿用已申请证书绑定的 **`com.example.ocraharmony`**（避免重申证书且保留既有测试包数据兼容；若未来正式上架 AppGallery 需更换品牌域名包名，另行在 AGC 新建应用并迁移）、`vendor: "orca"`、应用显示名 **`Orca`**、`versionName: "1.0.0"`、`versionCode: 1000000`、`buildVersion: "1"`（后续发版 `versionCode` 与 `buildVersion` 递增）；本地目录名 `ocraHarmony` 首期保持不变。
+  3. **应用图标**：基于 `../../mobile/assets/icon.png` 重做 `AppScope/resources/base/media/` 的 Orca 分层图标，替换 DevEco 默认模板图。
+  4. **签名存放与 CD**：所有证书与密钥材料存放于仓库外 `E:\WebApp\orca-harmony-keys\`，严禁入库；M6-01 在本地验证 Release 签名构建（`assembleHap` / `assembleApp`）与 Debug 调试签名构建（解锁 `onDeviceTest`）；M6-03 落地受控 GitHub Actions CD（`.github/workflows/release.yml`，Secrets 动态注入、`if: always()` 清理临时证书、仅受保护 Tag `v*` 或手动触发）。
+  5. **探针页隔离**：使用 `BuildProfile.DEBUG` 在 Release 中隐藏 `SettingsPage` 长按进 `DevTools` 入口且不暴露 7 个探针路由；保留源文件与 `MockServerFixture` 供 Debug 使用，不物理删除。
+  6. **备份与权限**：`backup_config.json` 改为 `allowToBackupRestore: false`（对齐 Android `allowBackup: false`）；隐私声明与发布清单按实际“3 静态权限 + 1 运行时通知”口径逐项对应。
+  7. **M6-02 验证口径**：以带 Debug 签名的模拟器 + 真实 Orca 桌面为必选基线，若有真机则追加真机冒烟、无真机则真机专项书面豁免延后；Relay 7 天轮换窗口采用本地单测 + 注入短有效期测试凭据验证；视觉验收按“全 22 页四条件 + 专项抽样（320 vp/无材质/英文）”两层执行。
+- 原因：直接复用已申请好的 AGC 发布证书，避免重复申请与包名不匹配导致的签名失败，同时用双轨签名（Release 走 AGC 分发 + Debug 跑 `onDeviceTest`/本地联调）保证安全合规与全量回归可执行。
+- 代价与风险：`com.example.ocraharmony` 含 `example` 前缀，适合当前 AGC 内部测试与首期验证，未来若公开上架 AppGallery 建议另建品牌包名应用；本地与 CI 需分别妥善保管 Release 与 Debug 签名凭据。
+- 受影响资料：PLAN-M6、PLAN-ROADMAP 第 3 节、CLAUDE.md、M6-01 至 M6-03、`发布清单.md`、`.gitignore`、`tools/check-ci-hygiene.mjs`。
+- 正文同步情况：已同步 `docs/plans/PLAN-M6.md` v0.3、`docs/PLAN-ROADMAP.md`、`.gitignore` 与 `tools/check-ci-hygiene.mjs`（2026-12-06）。

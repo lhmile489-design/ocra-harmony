@@ -23,8 +23,11 @@ import { V2HostLatch } from '../../../main/ets/core/store/V2HostLatch';
  * 鉴权、status.get、worktree.ps。需要 Mock Server 正在运行，且签名就绪才能执行 onDeviceTest。
  */
 
-function getContext(): common.Context {
-  return abilityDelegatorRegistry.getAbilityDelegator().getAppContext() as common.Context;
+async function getContext(): Promise<common.Context> {
+  const ability = await abilityDelegatorRegistry.getAbilityDelegator().getCurrentTopAbility();
+  const ctx: common.Context = ability.context as common.Context;
+  console.info(`[device-test] context type=${typeof ctx} filesDir=${ctx?.filesDir}`);
+  return ctx;
 }
 
 function makeClient(latch: V2HostLatch): DirectRpcClient {
@@ -43,7 +46,7 @@ function makeClient(latch: V2HostLatch): DirectRpcClient {
 export default function transportDeviceTest() {
   describe('transportDevice', () => {
     it('legacy-handshake-auth-rpc-against-mock', 0, async () => {
-      const kv: PreferencesKeyValueStore = await PreferencesKeyValueStore.create(getContext());
+      const kv: PreferencesKeyValueStore = await PreferencesKeyValueStore.create(await getContext(), 'orca_store_test');
       const latch = new V2HostLatch(kv);
       await latch.hydrate();
 

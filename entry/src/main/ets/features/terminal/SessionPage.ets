@@ -18,11 +18,14 @@ export class SessionParam {
   hostId: string = '';
   worktreeId: string = '';
   worktreeName: string = '';
+  debugTextSize: boolean = false;
 
-  constructor(hostId: string, worktreeId: string, worktreeName: string) {
+  constructor(hostId: string, worktreeId: string, worktreeName: string,
+    debugTextSize: boolean = false) {
     this.hostId = hostId;
     this.worktreeId = worktreeId;
     this.worktreeName = worktreeName;
+    this.debugTextSize = debugTextSize;
   }
 }
 
@@ -52,6 +55,7 @@ export struct SessionContent {
   @Param hostId: string = '';
   @Param worktreeId: string = '';
   @Param worktreeName: string = '';
+  @Param debugTextSize: boolean = false;
   @Param pathStack: NavPathStack = new NavPathStack();
   @Local hostName: string = '';
   @Local tabs: SessionTab[] = [];
@@ -101,6 +105,13 @@ export struct SessionContent {
     getPairingRuntime(getContext(this) as common.Context).then((runtime): void => {
       runtime.notifications.setViewing(this.hostId, this.worktreeId);
     }).catch((): void => {});
+    if (this.debugTextSize) {
+      setTimeout((): void => {
+        if (this.debugTextSize) {
+          this.openTextSize();
+        }
+      }, 600);
+    }
   }
 
   aboutToDisappear(): void {

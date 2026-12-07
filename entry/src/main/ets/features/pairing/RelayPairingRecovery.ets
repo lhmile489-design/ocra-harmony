@@ -158,7 +158,9 @@ export async function recoverPendingRelayPairing(
           journal.metadata.relay.assignmentEpoch = moved.assignmentEpoch;
           await relayStore.updateJournal(journal.metadata);
         });
-      session = await connector.connect(offer, RECOVERY_CONNECT_TIMEOUT_MS);
+      const connectResult: Promise<PairingSession> =
+        connector.connect(offer, RECOVERY_CONNECT_TIMEOUT_MS);
+      session = await connectResult;
       const endpoints = await readEndpoints(session, journal, candidate.kind);
       if (endpoints !== null && endpoints.installStatus !== undefined &&
         endpoints.installStatus.state === 'committed' &&

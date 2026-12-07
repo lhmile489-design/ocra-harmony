@@ -1,0 +1,347 @@
+> hvigor [32mFinished :entry:default@PreBuild... after 230 ms [39m
+> hvigor [32mFinished :entry:default@CreateModuleInfo... after 2 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@GenerateMetadata...  [39m
+> hvigor [32mFinished :entry:default@ConfigureCmake... after 1 ms [39m
+> hvigor [32mFinished :entry:default@MergeProfile... after 44 ms [39m
+> hvigor [32mFinished :entry:default@CreateBuildProfile... after 2 ms [39m
+> hvigor [32mFinished :entry:default@PreCheckSyscap... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@GeneratePkgContextInfo...  [39m
+> hvigor [32mFinished :entry:default@GeneratePkgSdkInfo... after 3 ms [39m
+> hvigor [32mFinished :entry:default@ProcessIntegratedHsp... after 1 ms [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithCmake... after 1 ms [39m
+> hvigor [32mFinished :entry:default@MakePackInfo... after 3 ms [39m
+> hvigor [32mFinished :entry:default@SyscapTransform... after 12 ms [39m
+> hvigor [32mFinished :entry:default@ProcessProfile... after 345 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessRouterMap...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessShareConfig...  [39m
+> hvigor [32mFinished :entry:default@ProcessStartupConfig... after 8 ms [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithNinja... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessResource...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@GenerateLoaderJson...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessLibs...  [39m
+> hvigor [32mFinished :entry:default@CompileResource... after 988 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@DoNativeStrip...  [39m
+> hvigor [32mFinished :entry:default@BuildJS... after 2 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@CacheNativeLibs...  [39m
+> hvigor [33mWARN: [33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/random.ets:16:36
+ The system capacity of this api 'createRandom' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/random.ets:16:36
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/random.ets:17:33
+ The system capacity of this api 'generateRandom' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/random.ets:17:33
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:35:32
+ The system capacity of this api 'createMd' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:35:32
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:36:14
+ The system capacity of this api 'update' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:36:14
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:37:29
+ The system capacity of this api 'digest' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:37:29
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:45:37
+ The system capacity of this api 'createSymKeyGenerator' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:45:37
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:46:34
+ The system capacity of this api 'convertKey' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:46:34
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:47:31
+ The system capacity of this api 'createMac' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:47:31
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:48:13
+ The system capacity of this api 'init' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:48:13
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:49:13
+ The system capacity of this api 'update' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:49:13
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:50:28
+ The system capacity of this api 'doFinal' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:50:28
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/notifications/LocalNotifications.ets:48:29
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/notifications/LocalNotifications.ets:81:20
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/terminal/TerminalEngineView.ets:186:20
+ 'showToast' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/terminal/SessionPage.ets:105:23
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/terminal/SessionPage.ets:126:20
+ 'showToast' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/terminal/SessionPage.ets:228:47
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/terminal/SessionPage.ets:1034:21
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/pages/DevToolsPage.ets:23:25
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/pages/DevToolsPage.ets:30:47
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/pages/DevToolsPage.ets:42:47
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/settings/SettingsPage.ets:65:20
+ 'showToast' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/settings/SettingsPage.ets:72:21
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/settings/SettingsPage.ets:284:20
+ 'showToast' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/settings/SettingsPage.ets:328:34
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/settings/SettingsPage.ets:334:31
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/settings/SettingsPage.ets:340:34
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/settings/TerminalSettingsPage.ets:75:20
+ 'showToast' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/settings/TerminalSettingsPage.ets:82:21
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/settings/TerminalSettingsPage.ets:120:45
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/settings/TerminalSettingsPage.ets:125:45
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/settings/TerminalSettingsPage.ets:130:45
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/settings/TerminalSettingsPage.ets:136:45
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/settings/TerminalSettingsPage.ets:431:20
+ 'showToast' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/settings/TerminalSettingsPage.ets:438:21
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/settings/TerminalSettingsPage.ets:457:21
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/settings/TerminalSettingsPage.ets:497:46
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/settings/TerminalSettingsPage.ets:506:46
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/settings/AboutPage.ets:31:21
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/settings/AboutPage.ets:35:22
+ 'showToast' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/diagnostics/TroubleshootPage.ets:43:47
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/diagnostics/TroubleshootPage.ets:53:20
+ 'showToast' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/diagnostics/ConnectionLogPage.ets:28:21
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/diagnostics/ConnectionLogPage.ets:57:45
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/diagnostics/ConnectionLogPage.ets:93:20
+ 'showToast' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/diagnostics/ConnectionLogPage.ets:95:20
+ 'showToast' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/diagnostics/ConnectionLogPage.ets:95:20
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/pairing/PairCodeSheet.ets:35:47
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/pairing/PairConfirmPage.ets:78:47
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/pairing/PairScanPage.ets:49:21
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/pairing/PairScanPage.ets:75:21
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/pairing/PairScanPage.ets:179:46
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/pairing/PairScanPage.ets:195:21
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/pairing/PairScanPage.ets:209:47
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/onboarding/OnboardingPage.ets:37:47
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/onboarding/OnboardingPage.ets:55:23
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/hosts/HostEditPage.ets:48:47
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/hosts/HostEditPage.ets:129:47
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/hosts/HostEditPage.ets:158:47
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/hosts/HostEditPage.ets:168:22
+ 'showToast' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/hosts/ProtocolBlockPage.ets:25:47
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/hosts/ProtocolBlockPage.ets:46:20
+ 'showToast' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/pages/TerminalProbePage.ets:112:47
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/notifications/NotificationSettingsPage.ets:47:23
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/notifications/NotificationSettingsPage.ets:68:20
+ 'showToast' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/notifications/NotificationSettingsPage.ets:81:23
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/notifications/NotificationSettingsPage.ets:108:47
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/notifications/NotificationSettingsPage.ets:126:47
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/notifications/NotificationSettingsPage.ets:149:47
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/notifications/NotificationSettingsPage.ets:160:23
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/hosts/HostWorkspacesPage.ets:62:47
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/hosts/HostWorkspacesPage.ets:127:20
+ 'showToast' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/agents/AgentsTab.ets:111:20
+ 'showToast' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/home/HomeFrame.ets:182:47
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/home/HomeFrame.ets:327:20
+ 'showToast' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/features/home/HomeFrame.ets:463:47
+ 'getContext' has been deprecated.
+[39m[39m
+[39m
+> hvigor [32mFinished :entry:default@CompileArkTS... after 24 s 828 ms [39m
+> hvigor [32mFinished :entry:default@GeneratePkgModuleJson... after 3 ms [39m
+> hvigor [32mFinished :entry:default@ProcessCompiledResources... after 1 ms [39m
+> hvigor [33mWARN: If obfuscation is needed, enable obfuscation settings in this build process; failing to do so may prevent future obfuscation.
+               Properly configure obfuscation rules to avoid runtime issues.[39m
+> hvigor [32mFinished :entry:default@PackageHap... after 1 s 56 ms [39m
+> hvigor [32mFinished :entry:default@PackingCheck... after 9 ms [39m
+> hvigor [32mFinished :entry:default@SignHap... after 2 s 421 ms [39m
+> hvigor [32mFinished :entry:default@CollectDebugSymbol... after 4 ms [39m
+> hvigor [32mFinished :entry:assembleHap... after 1 ms [39m
+> hvigor [32mBUILD SUCCESSFUL in 54 s 832 ms [39m
+
+33 tasks in total: 24 executed, 9 up-to-date
+> hvigor [32mFinished ::PreBuildApp... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@PreBuild...  [39m
+> hvigor [32mFinished ::DuplicateDependencyCheck... after 1 ms [39m
+> hvigor [32mFinished :entry:default@CreateModuleInfo... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@GenerateMetadata...  [39m
+> hvigor [32mFinished :entry:default@ConfigureCmake... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@MergeProfile...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@CreateBuildProfile...  [39m
+> hvigor [32mFinished :entry:default@PreCheckSyscap... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@GeneratePkgContextInfo...  [39m
+> hvigor [32mFinished :entry:default@GeneratePkgSdkInfo... after 2 ms [39m
+> hvigor [32mFinished :entry:default@ProcessIntegratedHsp... after 1 ms [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithCmake... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@MakePackInfo...  [39m
+> hvigor [32mFinished :entry:default@SyscapTransform... after 12 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessProfile...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessRouterMap...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessShareConfig...  [39m
+> hvigor [32mFinished :entry:default@ProcessStartupConfig... after 2 ms [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithNinja... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessResource...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@GenerateLoaderJson...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessLibs...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@CompileResource...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@DoNativeStrip...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@CompileArkTS...  [39m
+> hvigor [32mFinished :entry:default@BuildJS... after 2 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@CacheNativeLibs...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@GeneratePkgModuleJson...  [39m
+> hvigor [32mFinished :entry:default@ProcessCompiledResources... after 1 ms [39m
+> hvigor [33mWARN: If obfuscation is needed, enable obfuscation settings in this build process; failing to do so may prevent future obfuscation.
+               Properly configure obfuscation rules to avoid runtime issues.[39m
+> hvigor [32mUP-TO-DATE :entry:default@PackageHap...  [39m
+> hvigor [32mFinished :entry:default@PackingCheck... after 6 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@SignHap...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@CollectDebugSymbol...  [39m
+> hvigor [32mFinished :entry:assembleHap... after 1 ms [39m
+> hvigor [32mFinished ::MakeProjectPackInfo... after 4 ms [39m
+> hvigor [32mFinished ::ProcessProjectPrivacyProfile... after 3 ms [39m
+> hvigor [32mFinished ::GeneratePackRes... after 1 ms [39m
+> hvigor [32mFinished ::PackageApp... after 698 ms [39m
+> hvigor [32mFinished ::SignPackagesFromApp... after 1 ms [39m
+> hvigor [32mFinished ::SignApp... after 2 s 119 ms [39m
+> hvigor [32mFinished ::assembleApp... after 1 ms [39m
+> hvigor [32mBUILD SUCCESSFUL in 4 s 710 ms [39m
+
+42 tasks in total: 22 executed, 20 up-to-date

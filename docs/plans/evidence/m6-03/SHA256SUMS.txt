@@ -1,0 +1,2 @@
+5813585409f467a8d86a7b2f7c5f47fd68aa96f43042a3ce4339f4e2b8c55854 *entry-default-signed.hap
+83205abc59dca3858e9e1c7c80632a2b74f27d281302e49110f8a20577f859a7 *ocraHarmony-default-signed.app

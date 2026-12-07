@@ -2,7 +2,7 @@
 
 > 适用范围：`harmony/ocraHarmony/` 及其子目录。本文件是本子项目唯一的约束、首次上手与文档索引入口。
 > 来源：`E:\Agent-skills\dev-constraints\fullstack-docs-scaffold`（CLAUDE 模板 v2.1、WORKFLOW v2.2），2026-12-01 按本项目适配。
-> 当前阶段：迁移路线（C 混合）与首期范围已定（docs/decisions.md D-001、D-002）；DESIGN.md v0.1 已可交设计 agent 出稿；RV-01 风险验证已验收；M0 已全部验收（2026-12-04）；M1 计划已建立（docs/plans/PLAN-M1.md），M1 已全部验收（2026-12-05，M1-01 至 M1-06）；M2-01 至 M2-05 已全部验收（2026-12-05），M2 完成；M3 计划与路线调整已确认，M3-01 至 M3-07 已全部验收（2026-12-06），M3 完成；M4 计划已确认；M4-01（Relay 契约细化）、D-006（Relay 凭据分键存储）与 M4-02A（Relay 协议/存储内核）已验收（2026-12-06）；M4-02B（Relay 链路/配对/恢复）已验收（2026-12-06，用户报告配对成功）；M4-03 拆为 M4-03A/B，M4-03A（逻辑连接层/自动回退）与 M4-03B（回切/轮换/升级/路径标签）已验收（2026-12-06），M4 里程碑完成；M5 计划已确认；M5-01、M5-02 与 D-007 已验收（2026-12-06），M5 里程碑完成（M5-03 按 R-05/D-007 不执行）；M6 发布准备未规划/未放行（docs/plans/PLAN-M5.md）。PRODUCT / PRD 其余部分仍为草案（M1–M4 范围已细化）。
+> 当前阶段：迁移路线（C 混合）与首期范围已定（docs/decisions.md D-001、D-002）；DESIGN.md v0.1 已可交设计 agent 出稿；RV-01 风险验证已验收；M0 已全部验收（2026-12-04）；M1 计划已建立（docs/plans/PLAN-M1.md），M1 已全部验收（2026-12-05，M1-01 至 M1-06）；M2-01 至 M2-05 已全部验收（2026-12-05），M2 完成；M3 计划与路线调整已确认，M3-01 至 M3-07 已全部验收（2026-12-06），M3 完成；M4 计划已确认；M4-01（Relay 契约细化）、D-006（Relay 凭据分键存储）与 M4-02A（Relay 协议/存储内核）已验收（2026-12-06）；M4-02B（Relay 链路/配对/恢复）已验收（2026-12-06，用户报告配对成功）；M4-03 拆为 M4-03A/B，M4-03A（逻辑连接层/自动回退）与 M4-03B（回切/轮换/升级/路径标签）已验收（2026-12-06），M4 里程碑完成；M5 计划已确认；M5-01、M5-02 与 D-007 已验收（2026-12-06），M5 里程碑完成（M5-03 按 R-05/D-007 不执行）；M6 计划 v0.3 与发布决策 D-008（修订版，对齐已申请 AGC 证书 `com.example.ocraharmony`）已确认（docs/plans/PLAN-M6.md）；M6-01 已验收（2026-12-06）；M6-02 已完成（2026-12-07，真实桌面 / B1-14 真机后续复测）；M6-03 进行中（2026-12-07 用户指示执行下一任务）。PRODUCT / PRD 其余部分仍为草案（M1–M5 范围已细化）。
 
 ## 0. 强制执行原则
 
@@ -150,7 +150,7 @@
 - **CI 阻断与不可弱化**：推送 `main` 或向 `main` 提 PR 必须通过 [.github/workflows/ci.yml](.github/workflows/ci.yml) 的全部 Job（`lint-and-hygiene` 与 `harmony-test-and-build`）。禁止用 `continue-on-error`、删除校验步骤或修改断言脚本绕过失败。
 - **CI 与本地门禁同源**：CI 命令必须与 [README.md](README.md) 第 6 节、[docs/技术设计.md](docs/技术设计.md) 第 10 节一致（特别是 `hvigorw test` 必须搭配 `node tools/assert-test-result.mjs` 判定通过；增改质量门禁须同步更新文档与工作流）。
 - **自托管 Runner 安全边界**：`harmony-test-and-build` 运行在私有仓库的 Windows 自托管 Runner（标签 `self-hosted, windows, harmonyos`）。Runner 注册 token、凭据与本机路径差异不得写入仓库；若仓库改为公开，必须先停用对外部 PR 自动调度自托管 Runner。
-- **CD 与自动发布红线（M6 接入时强制遵守）**：当前仅接入 CI（产物为未签名 `entry-default-unsigned.hap`），**未启用自动发布 CD**。后续接入 CD 时：① 签名证书（`.p12`/`.cer`/`.p7b`）与密码只存 GitHub Secrets，运行时解码到临时目录并在 `if: always()` 中清理，严禁入库或输出到日志；② 正式包分发/AGC 上架只允许通过受保护版本 Tag 或手动 `workflow_dispatch` + 人工审批触发，禁止普通 `push` 自动发布；③ 发布前须逐项核对 [docs/发布清单.md](docs/发布清单.md)。
+- **CD 与自动发布红线（M6 接入时强制遵守）**：CI 已接入；M6-03 新增 [.github/workflows/release.yml](.github/workflows/release.yml) 受控签名构建（受保护 `v*` Tag 或手动 `workflow_dispatch` + `release` environment 审批；Secrets 注入；`if: always()` 清理临时证书；**不自动上传 AGC**），自动发布 CD 仍未启用。后续接入自动发布 CD 时：① 签名证书（`.p12`/`.cer`/`.p7b`）与密码只存 GitHub Secrets，运行时解码到临时目录并在 `if: always()` 中清理，严禁入库或输出到日志；② 正式包分发/AGC 上架只允许通过受保护版本 Tag 或手动 `workflow_dispatch` + 人工审批触发，禁止普通 `push` 自动发布；③ 发布前须逐项核对 [docs/发布清单.md](docs/发布清单.md)。
 - **CI 不替代设备验收**：CI 仅覆盖设计令牌、多语言/编码卫生、本地单测与未签名 HAP 编译，不替代模拟器/真机安装、真实桌面或 Relay 联调、设计稿逐状态截图比对与用户亲测。
 
 ## 9. 交付格式

@@ -68,11 +68,15 @@ $HDC = 'D:\Program Files\Huawei\api26.1\DevEco Studio\sdk\default\openharmony\to
 | --- | --- | --- | --- |
 | HM-INSTALL | 安装 ohpm 依赖 | DevEco Studio 同步生成 `oh_modules/`；未单独运行 `ohpm install` | 当前依赖已就位；`ohpm install` 未验证 |
 | HM-BUILD | 构建 HAP | `& $HVIGORW assembleHap --mode module -p product=default --no-daemon` | **已验证（2026-12-05）**：exit 0，`BUILD SUCCESSFUL`，产物 `entry/build/default/outputs/default/entry-default-unsigned.hap`。警告基线：10 个唯一 syscap 提示 + `core/crypto` 的可抛异常提示 + `getContext`/`showToast` 弃用提示；无 ArkTS 错误；1 条 hvigor 警告“未配置 signingConfigs，跳过签名”（预期） |
+| HM-BUILD-RELEASE | Release 构建（未签名验证） | `& $HVIGORW assembleHap --mode module -p product=default -p buildMode=release --no-daemon` | **已验证（2026-12-06）**：exit 0，`BUILD SUCCESSFUL`，生成的 `BuildProfile.ets` 为 `BUILD_MODE_NAME='release'` / `DEBUG=false`；产物 `entry-default-unsigned.hap`。签名构建见 `HM-BUILD-RELEASE-SIGNED` |
+| HM-BUILD-DEBUG-SIGNED | Debug 签名构建（外部配置注入） | `$env:ORCA_SIGNING_CONFIG='<仓库外 signing.local.json>'; $env:ORCA_SIGNING_PROFILE='debug'; & $HVIGORW assembleHap --mode module -p product=default --no-daemon` | **已验证（2026-12-06）**：exit 0，`SignHap` 成功，产物 `entry/build/default/outputs/default/entry-default-signed.hap`（5,132,545 B）；签名由 [hvigorfile.ts](hvigorfile.ts) 从仓库外 JSON 动态注入，`build-profile.json5` 无密码入库 |
+| HM-BUILD-RELEASE-SIGNED | AGC Release 签名构建（HAP + APP） | `$env:ORCA_SIGNING_CONFIG='<仓库外 signing.local.json>'; $env:ORCA_SIGNING_PROFILE='release'; & $HVIGORW assembleHap --mode module -p product=default -p buildMode=release --no-daemon`；`& $HVIGORW assembleApp --mode project -p product=default -p buildMode=release --no-daemon` | **已验证（2026-12-07）**：均 exit 0，`SignHap`/`SignApp` 成功；HAP 3,541,709 B SHA-256 `5813585409f467a8d86a7b2f7c5f47fd68aa96f43042a3ce4339f4e2b8c55854`，APP 1,966,537 B SHA-256 `83205abc59dca3858e9e1c7c80632a2b74f27d281302e49110f8a20577f859a7`；产物在仓库外 `E:\WebApp\orca-harmony-keys\release-artifacts\`。证书与密码仅存仓库外，严禁入库 |
+| HM-EMULATOR | 启动模拟器 | `& "D:\Program Files\Huawei\api26.1\DevEco Studio\tools\emulator\Emulator.exe" -hvd "Mate 90 Pro" -path "E:/HUAWEI/huaweiDrive" -imageRoot "E:/HarmonyDevEco/sdk"` | **已验证（2026-12-06）**：`-hvd` + `-path`（实例父目录）可启动 Mate 90 Pro；`-start` / `-instancePath` 组合报 `Unable to start the emulator`。启动后 `hdc list targets` 出现 `127.0.0.1:5555 TCP`，冷启动约 2 分钟 |
 | HM-RUN | 在模拟器安装并启动 | `& $HDC install -r entry/build/default/outputs/default/entry-default-unsigned.hap`；`& $HDC shell "aa force-stop com.example.ocraharmony; aa start -a EntryAbility -b com.example.ocraharmony"` | **已验证（2026-12-05）**：Mate 90 Pro（HarmonyOS 7.0.0 / API 26）上 unsigned HAP 安装成功；首页 B1-06、配对弹层、引导与深链配对均运行。真机与其他镜像未验证 |
 | HM-DEEPLINK | 深链接唤起配对确认 | `& $HDC shell "aa start -a EntryAbility -b com.example.ocraharmony -U \"orca://pair?code=<配对码>\""` | **已验证（2026-12-05）**：冷启动与前台（`onNewWant`）均可进入 B1-05 确认页；不要在日志或文档中保存真实配对码 |
-| HM-LINT | 代码检查 | **仅 IDE**：DevEco Studio 内对工程运行 Code Linter（配置 `code-linter.json5`）。CLI 尝试：`node "D:/Program Files/Huawei/api26.1/DevEco Studio/plugins/codelinter/run/index.js" -c code-linter.json5 -e error,warn .` | **CLI 不可用（2026-12-02）**：codelinter 6.0.240 可启动，但对 `.`、`entry`、`entry/src/main/ets`、单文件、`-l ets/ts`、JSON 输出等组合均返回 `[]`/`No defects`（实际扫描 0 个文件）。IDE 入口未人工执行，**未验证** |
+| HM-LINT | 代码检查（Code Linter） | `node "D:/Program Files/Huawei/DevEco Studio26.2/plugins/codelinter/run/index.js" -c code-linter.json5 -e error,warn entry/src/main/ets`（对 `entry/src/ohosTest`、`entry/src/test` 分别执行） | **已验证（2026-12-06）**：DevEco Studio 26.2 CLI 可扫描；main / ohosTest / test 均 `No defects`、exit 0。main 初次发现 1 处 `@typescript-eslint/await-thenable`（`RelayPairingRecovery.ets`），修复后复扫 0 defects。旧 api26.1 CLI（6.0.240）仍扫描 0 文件，勿用；IDE 复核可选 |
 | HM-TEST | 本地单测 | `& $HVIGORW test --mode module -p module=entry@default -p product=default --no-daemon`，然后 `node tools/assert-test-result.mjs` | **已验证（2026-12-06）**：`Tests run: 170, Failure: 0, Error: 0, Pass: 170`，checker exit 0（M4-02A 33 例；M4-02B 30 例；M4-03A 5 例；M4-03B 8 例；M5-02 16 例）。注意：**hvigor 在断言失败时仍 exit 0**，门禁必须用 `tools/assert-test-result.mjs` 解析结果（故意失败时该脚本 exit 1） |
-| HM-TEST（设备） | 设备测试 | `& $HVIGORW onDeviceTest --mode module -p product=default --no-daemon` | **阻塞于签名（2026-12-02）**：报错 `entry-default-signed.hap does not exist. Check whether the hap/hsp package is signed.`。需先决定签名方式（见 PLAN-M0 待办），未验证 |
+| HM-TEST（设备） | 设备测试 | `$env:ORCA_SIGNING_CONFIG='<仓库外 signing.local.json>'; $env:ORCA_SIGNING_PROFILE='debug'; & $HVIGORW onDeviceTest --mode module -p product=default --no-daemon` | **已验证（2026-12-06）**：Mate 90 Pro 模拟器（API 26）`Tests run: 15, Failure: 0, Error: 0, Pass: 15`；需 Mock Server 监听 6769；证据 `docs/plans/evidence/m6-02/onDeviceTest-summary.txt`。测试上下文用 `getCurrentTopAbility()`，测试存储名用 `orca_store_test` |
 | HM-TOKENS | 设计令牌比对 | `node tools/compare-design-tokens.mjs` | **已验证（2026-12-02）**：68 个颜色令牌 ×2 主题 + 34 个尺寸令牌与 DESIGN.md 第 3 节逐项一致；故意改错一个值后 exit 1，撤回后恢复 0 |
 | HM-HYGIENE | CI 卫生检查（多语言键 / UTF-8 无 BOM / SVG / 敏感文件） | `node tools/check-ci-hygiene.mjs` | **已验证（2026-12-06）**：检查 `base`/`en_US` 字符串键完全一致、文本 UTF-8 无 BOM 且无替换字符、SVG 纯 ASCII、Git 未跟踪证书或 `local.properties` |
 | HM-TERMINAL-ASSET | 重新生成终端 rawfile 页面 | 在 `../../mobile/` 下：`npx tsx ../harmony/ocraHarmony/tools/build-terminal-rawfile.ts` | **已验证（2026-12-05）**：从 mobile 的 xterm 源生成 `entry/src/main/resources/rawfile/terminal/index.html`（约 2.4 MB）；不新增 ohpm 依赖，运行时不在线加载 |
@@ -108,7 +112,26 @@ $HDC = 'D:\Program Files\Huawei\api26.1\DevEco Studio\sdk\default\openharmony\to
 4. 若 DevEco Studio 不在默认路径 `D:\Program Files\Huawei\api26.1\DevEco Studio`，可在仓库 **Settings → Secrets and variables → Actions → Variables** 新增变量 `DEVECO_STUDIO_HOME` 指向实际安装目录。
 5. 运行 `.\run.cmd` 启动监听（如需开机常驻，可在管理员 PowerShell 中重新配置为 Windows 服务）。
 
-### 7.2 后续待补充（CD 与签名）
+## 8. 发布签名工作流（M6-03）
 
-- 签名配置方式与正式发布流水线（不提交证书与密码，经 GitHub Secrets 动态注入签名并打 Release `.hap`/`.app`，归 M6）。
-- 联调方式（Mock Server、真实桌面、Relay）与常见问题。
+发布工作流定义在 [.github/workflows/release.yml](.github/workflows/release.yml)：
+
+- **触发**：受保护版本 Tag `v*`，或手动 `workflow_dispatch`（输入 `confirm=RELEASE`）。普通 `push` 不触发。
+- **人工审批**：`signed-release` Job 绑定 GitHub Environment **`release`**，需在仓库 Settings → Environments 配置 Required reviewers；Secrets 存放在该 Environment 或仓库 Secrets。
+- **运行环境**：`self-hosted, windows, harmonyos`；`DEVECO_STUDIO_HOME` 变量与 CI 共用。
+- **签名 Secrets**（名称固定，值严禁入库 / 写入文档）：
+  - `ORCA_RELEASE_P12_BASE64`、`ORCA_RELEASE_P7B_BASE64`、`ORCA_RELEASE_CER_BASE64`：三个证书文件的 Base64。
+  - `ORCA_RELEASE_P12_PASSWORD`、`ORCA_RELEASE_KEY_PASSWORD`：**与仓库外 `signing.local.json` 中相同的加密值**（不是明文口令）。
+  - `ORCA_RELEASE_KEY_ALIAS`：`.p12` 的 key alias。
+  - `ORCA_RELEASE_MATERIAL_ZIP_BASE64`：仓库外 `material/` 目录压缩为 zip 后的 Base64。hvigor 签名插件要求 `signing.local.json` 同目录存在 `material/`；zip 必须包含 `material` 文件夹本身，不是其内容散文件。
+
+  生成 material zip 的 Base64（在 PowerShell 中执行，输出只写入 GitHub Secret，不落盘、不入库）：
+
+  ```powershell
+  Compress-Archive -Path 'E:\WebApp\orca-harmony-keys\material' -DestinationPath "$env:TEMP\orca-material.zip" -Force
+  [Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:TEMP\orca-material.zip"))
+  ```
+- **产物**：`orca-release-signed` artifact，含 `entry-default-signed.hap`、`ocraHarmony-default-signed.app`、`SHA256SUMS.txt`；保留 30 天。
+- **安全红线**：签名材料只解码到 `$RUNNER_TEMP\orca-release-signing`，Job 结束 `if: always()` 删除；`build-profile.json5` 不写入密码；工作流不自动上传 AGC / 不自动创建对外发布。
+- **AGC 分发**：由用户在 AGC 控制台上传签名 `.app` 并配置内测链接；上传后按 [发布清单.md](docs/发布清单.md) 与 [回退方案.md](docs/回退方案.md) 记录。
+- **本地等价验证**：`HM-BUILD-RELEASE-SIGNED` 已用仓库外配置构建并通过；GitHub Actions 运行需用户先配置 Secrets / `release` environment。

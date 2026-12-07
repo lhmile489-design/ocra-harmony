@@ -1,0 +1,145 @@
+> hvigor [32mUP-TO-DATE :entry:default@PreBuild...  [39m
+> hvigor [32mUP-TO-DATE :entry:ohosTest@PreBuild...  [39m
+> hvigor [32mFinished :entry:default@CreateModuleInfo... after 2 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@GenerateMetadata...  [39m
+> hvigor [32mFinished :entry:default@ConfigureCmake... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@MergeProfile...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@CreateBuildProfile...  [39m
+> hvigor [32mFinished :entry:default@PreCheckSyscap... after 1 ms [39m
+> hvigor [32mFinished :entry:default@BeforeGenerateDeviceCoverage... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@GeneratePkgContextInfo...  [39m
+> hvigor [32mFinished :entry:default@GeneratePkgSdkInfo... after 4 ms [39m
+> hvigor [32mFinished :entry:default@ProcessIntegratedHsp... after 2 ms [39m
+> hvigor [32mFinished :entry:ohosTest@CreateModuleInfo... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:ohosTest@GenerateMetadata...  [39m
+> hvigor [32mFinished :entry:ohosTest@ConfigureCmake... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:ohosTest@MergeProfile...  [39m
+> hvigor [32mUP-TO-DATE :entry:ohosTest@CreateBuildProfile...  [39m
+> hvigor [32mFinished :entry:ohosTest@PreCheckSyscap... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:ohosTest@GenerateOhosTestTemplate...  [39m
+> hvigor [32mFinished :entry:ohosTest@GenerateDeviceCoverage... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:ohosTest@GeneratePkgContextInfo...  [39m
+> hvigor [32mFinished :entry:ohosTest@GeneratePkgSdkInfo... after 3 ms [39m
+> hvigor [32mFinished :entry:ohosTest@ProcessIntegratedHsp... after 1 ms [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithCmake... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@MakePackInfo...  [39m
+> hvigor [32mFinished :entry:default@SyscapTransform... after 3 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessProfile...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessRouterMap...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessShareConfig...  [39m
+> hvigor [32mFinished :entry:default@ProcessStartupConfig... after 16 ms [39m
+> hvigor [32mFinished :entry:ohosTest@BuildNativeWithCmake... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:ohosTest@MakePackInfo...  [39m
+> hvigor [32mFinished :entry:ohosTest@SyscapTransform... after 2 ms [39m
+> hvigor [32mUP-TO-DATE :entry:ohosTest@ProcessProfile...  [39m
+> hvigor [32mUP-TO-DATE :entry:ohosTest@ProcessRouterMap...  [39m
+> hvigor [32mUP-TO-DATE :entry:ohosTest@ProcessShareConfig...  [39m
+> hvigor [32mFinished :entry:ohosTest@ProcessStartupConfig... after 15 ms [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithNinja... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessResource...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@GenerateLoaderJson...  [39m
+> hvigor [32mFinished :entry:ohosTest@BuildNativeWithNinja... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:ohosTest@ProcessResource...  [39m
+> hvigor [32mUP-TO-DATE :entry:ohosTest@GenerateLoaderJson...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessLibs...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@CompileResource...  [39m
+> hvigor [32mUP-TO-DATE :entry:ohosTest@ProcessLibs...  [39m
+> hvigor [32mUP-TO-DATE :entry:ohosTest@CompileResource...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@DoNativeStrip...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@CompileArkTS...  [39m
+> hvigor [32mFinished :entry:default@BuildJS... after 4 ms [39m
+> hvigor [32mUP-TO-DATE :entry:ohosTest@DoNativeStrip...  [39m
+> hvigor [32mFinished :entry:ohosTest@OhosTestBuildJS... after 4 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@CacheNativeLibs...  [39m
+> hvigor [32mUP-TO-DATE :entry:ohosTest@CacheNativeLibs...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@GeneratePkgModuleJson...  [39m
+> hvigor [32mFinished :entry:default@ProcessCompiledResources... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@PackageHap...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@SignHap...  [39m
+> hvigor [33mWARN: [33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/random.ets:16:36
+ The system capacity of this api 'createRandom' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/random.ets:16:36
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/random.ets:17:33
+ The system capacity of this api 'generateRandom' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/random.ets:17:33
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:35:32
+ The system capacity of this api 'createMd' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:35:32
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:36:14
+ The system capacity of this api 'update' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:36:14
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:37:29
+ The system capacity of this api 'digest' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:37:29
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:45:37
+ The system capacity of this api 'createSymKeyGenerator' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:45:37
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:46:34
+ The system capacity of this api 'convertKey' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:46:34
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:47:31
+ The system capacity of this api 'createMac' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:47:31
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:48:13
+ The system capacity of this api 'init' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:48:13
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:49:13
+ The system capacity of this api 'update' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:49:13
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:50:28
+ The system capacity of this api 'doFinal' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/main/ets/core/crypto/v2-key-schedule.ets:50:28
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/ohosTest/ets/test/StorageDevice.test.ets:57:72
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: E:/WebApp/orca-main/harmony/ocraHarmony/entry/src/ohosTest/ets/test/TransportDevice.test.ets:27:72
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[39m
+> hvigor [32mFinished :entry:ohosTest@OhosTestCompileArkTS... after 34 s 90 ms [39m
+> hvigor [32mUP-TO-DATE :entry:ohosTest@OhosTestCopyMockConfigJson...  [39m
+> hvigor [32mUP-TO-DATE :entry:ohosTest@GeneratePkgModuleJson...  [39m
+> hvigor [32mFinished :entry:ohosTest@ProcessCompiledResources... after 2 ms [39m
+> hvigor [32mFinished :entry:ohosTest@PackageHap... after 1 s 641 ms [39m
+> hvigor [32mFinished :entry:ohosTest@SignHap... after 3 s 917 ms [39m
+> hvigor [32mFinished install haps[39m
+[32m[2026-12-06T21:20:35.331] [INFO] default - [39mFinished write html report
+> hvigor [32mFinished :entry:default@GenerateDeviceCoverage... after 14 s 24 ms [39m
+> hvigor [32mFinished :entry:onDeviceTest... after 1 ms [39m
+> hvigor [32mBUILD SUCCESSFUL in 1 min 35 s 685 ms [39m
+
+66 tasks in total: 29 executed, 37 up-to-date
+[32m[2026-12-06T21:20:36.231] [INFO] default - [39mFinished file written successfully

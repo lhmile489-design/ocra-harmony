@@ -6,6 +6,7 @@ import { bundleManager, common } from '@kit.AbilityKit';
 import { promptAction } from '@kit.ArkUI';
 import { AppI18n } from '../../core/i18n/AppI18n';
 import { AppAppearance, AppTheme, UsagePercentageDisplay } from '../../core/settings/AppAppearance';
+import BuildProfile from 'BuildProfile';
 
 @ComponentV2
 export struct SettingsContent {
@@ -231,6 +232,9 @@ export struct SettingsContent {
     .backgroundColor($r('app.color.bg_panel'))
     .borderRadius($r('app.float.radius_surface'))
     .gesture(LongPressGesture().onAction((): void => {
+      if (!BuildProfile.DEBUG) {
+        return;
+      }
       this.pathStack.pushPath({ name: 'DevTools' });
     }))
   }

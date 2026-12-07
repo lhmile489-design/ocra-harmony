@@ -18,6 +18,7 @@ import {
 import { promptAction } from '@kit.ArkUI';
 import { common } from '@kit.AbilityKit';
 import { MaterialUtil } from '../../ui/MaterialUtil';
+import BuildProfile from 'BuildProfile';
 import { OrcaTabIcon } from '../../ui/TabIcons';
 import { ProbeContent } from '../../pages/ProbePage';
 import { CryptoProbeContent } from '../../pages/CryptoProbePage';
@@ -68,6 +69,7 @@ import {
 // 设计稿状态切换：交付时保持 NORMAL / false；验证其它状态时临时改为对应值。
 const DEMO_STATE_OVERRIDE: HomeDemoState = HomeDemoState.NORMAL;
 const FORCE_NO_MATERIAL: boolean = false;
+const FORCE_WIDTH_320: boolean = false;
 
 class HomeTabDef {
   id: string = '';
@@ -373,7 +375,7 @@ export struct HomeFrameContent {
 
   @Builder
   pageMap(name: string, param: Object) {
-    if (name === 'DevTools') {
+    if (BuildProfile.DEBUG && name === 'DevTools') {
       DevToolsContent({ pathStack: this.pathStack })
     } else if (name === 'Settings') {
       SettingsContent({ pathStack: this.pathStack })
@@ -414,24 +416,25 @@ export struct HomeFrameContent {
         hostId: (param as HostWorkspacesParam).hostId,
         pathStack: this.pathStack
       })
-    } else if (name === 'TerminalProbe') {
+    } else if (BuildProfile.DEBUG && name === 'TerminalProbe') {
       TerminalProbeContent({ pathStack: this.pathStack })
     } else if (name === 'Session') {
       SessionContent({
         hostId: (param as SessionParam).hostId,
         worktreeId: (param as SessionParam).worktreeId,
         worktreeName: (param as SessionParam).worktreeName,
+        debugTextSize: (param as SessionParam).debugTextSize,
         pathStack: this.pathStack
       })
-    } else if (name === 'ProbePage') {
+    } else if (BuildProfile.DEBUG && name === 'ProbePage') {
       ProbeContent()
-    } else if (name === 'CryptoProbe') {
+    } else if (BuildProfile.DEBUG && name === 'CryptoProbe') {
       CryptoProbeContent()
-    } else if (name === 'StorageProbe') {
+    } else if (BuildProfile.DEBUG && name === 'StorageProbe') {
       StorageProbeContent()
-    } else if (name === 'TransportProbe') {
+    } else if (BuildProfile.DEBUG && name === 'TransportProbe') {
       TransportProbeContent()
-    } else if (name === 'RelayProbe') {
+    } else if (BuildProfile.DEBUG && name === 'RelayProbe') {
       RelayProbeContent()
     } else if (name === 'NotificationSettings') {
       NotificationSettingsContent({ pathStack: this.pathStack })
@@ -473,23 +476,53 @@ export struct HomeFrameContent {
       Stack({ alignContent: Alignment.BottomEnd }) {
         HdsTabs({ controller: this.tabsController }) {
           TabContent() {
-            this.tabPage(0)
+            Column() {
+              ForEach([this.languageTick], (tick: number) => {
+                this.tabPage(0)
+              }, (tick: number) => `tab0-${tick}`)
+            }
+            .width('100%')
+            .height('100%')
           }.tabBar(this.tabBarItem(0))
 
           TabContent() {
-            this.tabPage(1)
+            Column() {
+              ForEach([this.languageTick], (tick: number) => {
+                this.tabPage(1)
+              }, (tick: number) => `tab1-${tick}`)
+            }
+            .width('100%')
+            .height('100%')
           }.tabBar(this.tabBarItem(1))
 
           TabContent() {
-            this.tabPage(2)
+            Column() {
+              ForEach([this.languageTick], (tick: number) => {
+                this.tabPage(2)
+              }, (tick: number) => `tab2-${tick}`)
+            }
+            .width('100%')
+            .height('100%')
           }.tabBar(this.tabBarItem(2))
 
           TabContent() {
-            this.tabPage(3)
+            Column() {
+              ForEach([this.languageTick], (tick: number) => {
+                this.tabPage(3)
+              }, (tick: number) => `tab3-${tick}`)
+            }
+            .width('100%')
+            .height('100%')
           }.tabBar(this.tabBarItem(3))
 
           TabContent() {
-            this.tabPage(4)
+            Column() {
+              ForEach([this.languageTick], (tick: number) => {
+                this.tabPage(4)
+              }, (tick: number) => `tab4-${tick}`)
+            }
+            .width('100%')
+            .height('100%')
           }.tabBar(this.tabBarItem(4))
         }
         .scrollable(false)
@@ -597,7 +630,9 @@ export struct HomeFrameContent {
       Stack({ alignContent: Alignment.BottomEnd }) {
         Column() {
           Column() {
-            this.tabPage(this.activeTab)
+            ForEach([this.languageTick], (tick: number) => {
+              this.tabPage(this.activeTab)
+            }, (tick: number) => `flat-${this.activeTab}-${tick}`)
           }
           .layoutWeight(1)
           .width('100%')
@@ -681,6 +716,12 @@ export struct HomeFrameContent {
     .backgroundColor($r('app.color.bg_base'))
   }
 
+  private tabLabel(index: number): string {
+    return HOME_TABS[index].labelKey.length > 0
+      ? AppI18n.text(HOME_TABS[index].labelKey)
+      : 'Bots';
+  }
+
   @Builder
   tabBarItem(index: number) {
     Column({ space: 4 }) {
@@ -696,9 +737,11 @@ export struct HomeFrameContent {
       .width(34)
       .height(30)
 
-      Text(HOME_TABS[index].labelKey.length > 0 ? AppI18n.text(HOME_TABS[index].labelKey) : 'Bots')
-        .fontSize($r('app.float.text_caption_size'))
+      Text(this.tabLabel(index))
+        .fontSize(this.tabLabel(index).length > 8 ? 10 : $r('app.float.text_caption_size'))
         .fontWeight($r('app.float.text_caption_weight'))
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
         .fontColor(this.activeTab === index
           ? $r('app.color.text_primary')
           : $r('app.color.text_muted'))
@@ -759,7 +802,7 @@ export struct HomeFrameContent {
         this.removeHostDialog()
       }
     }
-    .width('100%')
+    .width(FORCE_WIDTH_320 ? 320 : '100%')
     .height('100%')
     .bindSheet(this.pairSheetVisible, this.pairSheetBuilder(), {
       height: 300,
@@ -787,8 +830,7 @@ export struct HomeFrameContent {
           pathStack: this.pathStack
         })
       } else {
-        this.placeholderPage(HOME_TABS[index].labelKey.length > 0
-          ? AppI18n.text(HOME_TABS[index].labelKey) : 'Bots')
+        this.placeholderPage(this.tabLabel(index))
       }
     }
     .width('100%')

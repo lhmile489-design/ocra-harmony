@@ -1,5 +1,9 @@
 import { common } from '@kit.AbilityKit';
 import { AppI18n } from '../core/i18n/AppI18n';
+import { getPairingRuntime } from '../features/pairing/PairingRuntime';
+import { StoredHostProfile } from '../core/store/HostProfile';
+import { HostEditParam, ProtocolBlockParam } from '../features/hosts/HostRoutes';
+import { SessionParam } from '../features/terminal/SessionPage';
 
 
 /**
@@ -21,6 +25,44 @@ export struct DevToolsContent {
     }).catch((): void => {});
   }
 
+  private async openHostEdit(): Promise<void> {
+    try {
+      const runtime = await getPairingRuntime(getContext(this) as common.Context);
+      const hosts: StoredHostProfile[] | null = await runtime.hosts.loadHosts();
+      if (hosts !== null && hosts.length > 0) {
+        this.pathStack.pushPath({ name: 'HostEdit', param: new HostEditParam(hosts[0].id) });
+      }
+    } catch (error) {
+      // DevTools 专用。
+    }
+  }
+
+  private async openSessionTextSize(): Promise<void> {
+    try {
+      const runtime = await getPairingRuntime(getContext(this) as common.Context);
+      const hosts: StoredHostProfile[] | null = await runtime.hosts.loadHosts();
+      if (hosts !== null && hosts.length > 0) {
+        this.pathStack.pushPath({
+          name: 'Session',
+          param: new SessionParam(hosts[0].id, 'manta-1', 'manta-1', true)
+        });
+      }
+    } catch (error) {
+      // DevTools 专用。
+    }
+  }
+
+  private pushProtocol(blockKind: string): void {
+    this.pathStack.pushPath({
+      name: 'ProtocolBlock',
+      param: new ProtocolBlockParam('debug-host', blockKind)
+    });
+  }
+
+  private pushOnboarding(): void {
+    this.pathStack.pushPath({ name: 'Onboarding' });
+  }
+
   build() {
     NavDestination() {
       Column({ space: 12 }) {
@@ -28,6 +70,56 @@ export struct DevToolsContent {
           .fontSize($r('app.float.text_body_size'))
           .fontColor($r('app.color.text_secondary'))
           .width('100%')
+
+        Button('Debug: Host edit')
+          .width('100%')
+          .height($r('app.float.touch_min'))
+          .backgroundColor($r('app.color.bg_raised'))
+          .fontColor($r('app.color.text_primary'))
+          .borderRadius($r('app.float.radius_control'))
+          .onClick(() => {
+            this.openHostEdit();
+          })
+
+        Button('Debug: Session text size')
+          .width('100%')
+          .height($r('app.float.touch_min'))
+          .backgroundColor($r('app.color.bg_raised'))
+          .fontColor($r('app.color.text_primary'))
+          .borderRadius($r('app.float.radius_control'))
+          .onClick(() => {
+            this.openSessionTextSize();
+          })
+
+        Button('Debug: Protocol mobile too old')
+          .width('100%')
+          .height($r('app.float.touch_min'))
+          .backgroundColor($r('app.color.bg_raised'))
+          .fontColor($r('app.color.text_primary'))
+          .borderRadius($r('app.float.radius_control'))
+          .onClick(() => {
+            this.pushProtocol('mobile-too-old');
+          })
+
+        Button('Debug: Protocol desktop too old')
+          .width('100%')
+          .height($r('app.float.touch_min'))
+          .backgroundColor($r('app.color.bg_raised'))
+          .fontColor($r('app.color.text_primary'))
+          .borderRadius($r('app.float.radius_control'))
+          .onClick(() => {
+            this.pushProtocol('desktop-too-old');
+          })
+
+        Button('Debug: Onboarding')
+          .width('100%')
+          .height($r('app.float.touch_min'))
+          .backgroundColor($r('app.color.bg_raised'))
+          .fontColor($r('app.color.text_primary'))
+          .borderRadius($r('app.float.radius_control'))
+          .onClick(() => {
+            this.pushOnboarding();
+          })
 
         Button(AppI18n.text('devtools_crypto'))
           .width('100%')

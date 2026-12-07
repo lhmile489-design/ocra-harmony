@@ -18,14 +18,17 @@ export class PreferencesKeyValueStore implements KeyValueStore {
     this.prefs = prefs;
   }
 
-  static async create(context: common.Context): Promise<PreferencesKeyValueStore> {
-    const options: preferences.Options = { name: PREFERENCES_STORE_NAME };
+  static async create(
+    context: common.Context,
+    storeName: string = PREFERENCES_STORE_NAME
+  ): Promise<PreferencesKeyValueStore> {
+    const options: preferences.Options = { name: storeName };
     try {
       const prefs: preferences.Preferences = await preferences.getPreferences(context, options);
       return new PreferencesKeyValueStore(prefs);
     } catch (error) {
       const err: BusinessError = error as BusinessError;
-      throw new Error(`preferences open failed: ${err.code}`);
+      throw new Error(`preferences open failed: ${err.code} ${err.message}`);
     }
   }
 

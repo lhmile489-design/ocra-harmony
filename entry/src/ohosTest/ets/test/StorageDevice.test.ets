@@ -53,14 +53,17 @@ function makeHost(id: string, publicKeyB64: string): StoredHostProfile {
   return host;
 }
 
-function getContext(): common.Context {
-  return abilityDelegatorRegistry.getAbilityDelegator().getAppContext() as common.Context;
+async function getContext(): Promise<common.Context> {
+  const ability = await abilityDelegatorRegistry.getAbilityDelegator().getCurrentTopAbility();
+  const ctx: common.Context = ability.context as common.Context;
+  console.info(`[device-test] context type=${typeof ctx} filesDir=${ctx?.filesDir}`);
+  return ctx;
 }
 
 export default function storageDeviceTest() {
   describe('storageDevice', () => {
     it('preferences-roundtrip', 0, async () => {
-      const kv: PreferencesKeyValueStore = await PreferencesKeyValueStore.create(getContext());
+      const kv: PreferencesKeyValueStore = await PreferencesKeyValueStore.create(await getContext(), 'orca_store_test');
       const key: string = 'orca.test.kv';
       await kv.putString(key, 'device-存储');
       const text: string | null = await kv.getString(key);
@@ -72,7 +75,7 @@ export default function storageDeviceTest() {
     });
 
     it('schema-version-initializes', 0, async () => {
-      const kv: PreferencesKeyValueStore = await PreferencesKeyValueStore.create(getContext());
+      const kv: PreferencesKeyValueStore = await PreferencesKeyValueStore.create(await getContext(), 'orca_store_test');
       const tokens = new AssetDeviceTokenStore(asset.Accessibility.DEVICE_UNLOCKED);
       const store = new HostCatalogStore(kv, tokens);
       await store.ensureSchemaVersion();
@@ -123,7 +126,7 @@ export default function storageDeviceTest() {
     });
 
     it('host-save-and-cascade-delete', 0, async () => {
-      const kv: PreferencesKeyValueStore = await PreferencesKeyValueStore.create(getContext());
+      const kv: PreferencesKeyValueStore = await PreferencesKeyValueStore.create(await getContext(), 'orca_store_test');
       const tokens = new AssetDeviceTokenStore(asset.Accessibility.DEVICE_UNLOCKED);
       const store = new HostCatalogStore(kv, tokens);
       const hostId: string = 'device-test-host';
@@ -158,7 +161,7 @@ export default function storageDeviceTest() {
     });
 
     it('latch-persists-and-keeps-last-128', 0, async () => {
-      const kv: PreferencesKeyValueStore = await PreferencesKeyValueStore.create(getContext());
+      const kv: PreferencesKeyValueStore = await PreferencesKeyValueStore.create(await getContext(), 'orca_store_test');
       const rawBefore: string | null = await kv.getString(E2EE_V2_HOSTS_KEY);
       const latch = new V2HostLatch(kv);
       await latch.hydrate();
